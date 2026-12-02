@@ -1,0 +1,22 @@
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.coverage
+node_modules/
+frontend/dist/
+backend/eval/corpus/*
+!backend/eval/corpus/README.md
+backend/eval/results/*
+!backend/eval/results/guard_eval_v1.json
+!backend/eval/results/guard_eval_v2.json
+backups/
+.DS_Store
+._*
+
+# личные документы автора (ВКР, документы практики) – не часть исходного кода
+/*.doc
+/*.docx
+/*.pdf
+/Практика/

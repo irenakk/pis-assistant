@@ -1,0 +1,90 @@
+# Конвейер непрерывной интеграции и развертывания помощника
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  backend:
+    name: Серверная часть – проверка кода и тесты
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: pgvector/pgvector:pg18
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+      - name: Установка зависимостей
+        run: pip install -r requirements.txt -r requirements-dev.txt
+      - name: Статический анализ (ruff)
+        run: ruff check .
+      - name: Модульные и интеграционные тесты
+        env:
+          TEST_DATABASE_URL: postgresql+asyncpg://postgres@localhost:5432/pis_test
+        run: pytest --cov=app --cov-report=term-missing
+      - name: Регрессионная проверка фильтра запросов
+        run: python -m eval.guard_eval --tag ci --min-dev-accuracy 0.95
+
+  frontend:
+    name: Клиентская часть – типы, тесты, сборка
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: Проверка типов TypeScript
+        run: npm run typecheck
+      - name: Модульные тесты
+        run: npm test
+      - name: Сборка
+        run: npm run build
+
+  images:
+    name: Сборка образов Docker
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: cp .env.example .env
+      - run: docker compose build
+
+  deploy:
+    name: Развертывание на сервере
+    needs: images
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && vars.DEPLOY_HOST != ''
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Обновление и перезапуск контейнеров по SSH
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          ssh -o StrictHostKeyChecking=accept-new "$DEPLOY_USER@$HOST" \
+            'cd /opt/pis-assistant && git pull --ff-only && docker compose up -d --build && docker compose ps'

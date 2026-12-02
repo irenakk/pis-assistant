@@ -1,0 +1,25 @@
+# Адрес сайта задается переменной SITE_ADDRESS: доменное имя – HTTPS с автоматическим сертификатом,
+# «:80» – локальный запуск по HTTP.
+{$SITE_ADDRESS::80} {
+	# API: ответы помощника передаются потоком (SSE), поэтому буферизация отключена
+	handle /api/* {
+		reverse_proxy api:8000 {
+			flush_interval -1
+		}
+	}
+
+	# веб-приложение: файлы сборки, остальные адреса – index.html
+	handle {
+		encode zstd gzip
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Frame-Options DENY
+		-Server
+	}
+}

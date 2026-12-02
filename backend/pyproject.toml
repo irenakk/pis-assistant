@@ -1,0 +1,24 @@
+[project]
+name = "pis-assistant"
+version = "1.0.0"
+description = "Интерактивный помощник по курсу «Проектирование информационных систем»"
+requires-python = ">=3.12"
+
+[tool.ruff]
+line-length = 125
+target-version = "py312"
+extend-exclude = ["alembic/versions"]  # файлы миграций формируются автоматически
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["B008"]
+
+[tool.ruff.lint.isort]
+known-third-party = ["alembic"]
+known-first-party = ["app", "eval"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+testpaths = ["tests"]

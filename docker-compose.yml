@@ -1,0 +1,70 @@
+# Развертывание помощника одной командой: docker compose up -d --build
+name: pis-assistant
+
+x-backend: &backend
+  build: ./backend
+  image: pis-assistant/backend:latest
+  restart: unless-stopped
+  env_file: .env
+  environment:
+    DATABASE_URL: postgresql+asyncpg://pis:${POSTGRES_PASSWORD:-pis}@db:5432/pis
+    FILES_DIR: /data/files
+  volumes:
+    - files:/data/files
+
+services:
+  db:
+    image: pgvector/pgvector:pg18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: pis
+      POSTGRES_USER: pis
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pis}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pis -d pis"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  api:
+    <<: *backend
+    volumes:
+      - files:/data/files
+      - ./backend/eval/corpus:/app/eval/corpus:ro
+      - ./backend/eval/results:/app/eval/results
+    depends_on:
+      db:
+        condition: service_healthy
+
+  worker:
+    <<: *backend
+    command: ["python", "-m", "app.indexing.worker"]
+    healthcheck:
+      disable: true
+    depends_on:
+      api:
+        condition: service_healthy
+
+  web:
+    build: ./frontend
+    image: pis-assistant/web:latest
+    restart: unless-stopped
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  files:
+  caddy_data:
+  caddy_config:
