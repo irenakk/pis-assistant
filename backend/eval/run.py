@@ -546,10 +546,12 @@ def plot(summary: dict, details: list[dict], calib: dict, out: Path) -> None:
                          'axes.spines.right': False, 'axes.edgecolor': '#52514e', 'axes.labelcolor': '#0b0b0b',
                          'xtick.color': '#52514e', 'ytick.color': '#52514e', 'axes.grid': True,
                          'grid.color': '#e4e3df', 'grid.linewidth': 0.8, 'axes.axisbelow': True})
+    from matplotlib.ticker import FuncFormatter
+    comma = FuncFormatter(lambda v, _: f'{v:g}'.replace('.', ','))  # десятичная запятая в подписях осей
     blue, orange, aqua, ink = '#2a78d6', '#eb6834', '#1baf7a', '#52514e'
     used = summary['threshold']['used']
 
-    fig, ax = plt.subplots(figsize=(8, 4.2))
+    fig, ax = plt.subplots(figsize=(8, 4.6))
     g = calib['grid']
     ax.plot([r['t'] for r in g], [r['answered_in_scope'] * 100 for r in g], color=blue, lw=2,
             label='Вопросы по курсу, получившие ответ')
@@ -560,7 +562,8 @@ def plot(summary: dict, details: list[dict], calib: dict, out: Path) -> None:
     ax.set_xlabel('Порог косинусного сходства')
     ax.set_ylabel('Доля вопросов, %')
     ax.set_ylim(0, 105)
-    ax.legend(loc='lower left', frameon=False)
+    ax.xaxis.set_major_formatter(comma)
+    ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.17), ncol=2, frameon=False)
     fig.tight_layout()
     fig.savefig(out / 'threshold.png', dpi=200)
     plt.close(fig)
@@ -573,6 +576,7 @@ def plot(summary: dict, details: list[dict], calib: dict, out: Path) -> None:
     ax.axvline(used, color=ink, lw=1, ls='--')
     ax.set_yticks([0, 1], ['Вне курса', 'По курсу'])
     ax.set_ylim(-0.5, 1.5)
+    ax.xaxis.set_major_formatter(comma)
     ax.set_xlabel('Наибольшее косинусное сходство фрагментов с вопросом')
     ax.grid(axis='y', visible=False)
     fig.tight_layout()
@@ -593,6 +597,7 @@ def plot(summary: dict, details: list[dict], calib: dict, out: Path) -> None:
                     color='#0b0b0b')
     ax.set_xticks(range(len(metrics)), [n for _, n in metrics])
     ax.set_ylim(0, 1.1)
+    ax.yaxis.set_major_formatter(comma)
     ax.set_ylabel('Значение метрики')
     ax.legend(frameon=False, ncol=3, loc='upper center', bbox_to_anchor=(0.5, 1.12))
     ax.grid(axis='x', visible=False)
@@ -612,10 +617,37 @@ def plot(summary: dict, details: list[dict], calib: dict, out: Path) -> None:
         ax.text(TTFT_LIMIT_SECONDS + 0.1, 0.5, 'НФТ-3: 5 с', color=ink)
         ax.set_yticks([0, 1], ['Полное время', 'До первого\nфрагмента'])
         ax.set_ylim(-0.5, 1.5)
+        ax.xaxis.set_major_formatter(comma)
         ax.set_xlabel('Время, с (черта – медиана)')
         ax.grid(axis='y', visible=False)
         fig.tight_layout()
         fig.savefig(out / 'latency.png', dpi=200)
+        plt.close(fig)
+
+    guard_summary = summary.get('guard')
+    v1_file = HERE / 'results' / 'guard_eval_v1.json'
+    if guard_summary and v1_file.exists():
+        v1 = json.loads(v1_file.read_text('utf-8'))
+        names = [('dev', 'Разработочный'), ('holdout', 'Отложенный 1'), ('holdout2', 'Отложенный 2'),
+                 ('test', 'Контрольный')]
+        series = [('Версия 1 правил', '#a6a6a6', [v1[k]['accuracy'] for k, _ in names]),
+                  ('Версия 2 правил', blue, [guard_summary[k]['rules']['accuracy'] for k, _ in names]),
+                  ('Правила и классификатор', aqua, [guard_summary[k]['combined']['accuracy'] for k, _ in names])]
+        fig, ax = plt.subplots(figsize=(8, 4.2))
+        w = 0.26
+        for j, (label, color, vals) in enumerate(series):
+            xs = [i + (j - 1) * w for i in range(len(names))]
+            bars = ax.bar(xs, [v * 100 for v in vals], width=w - 0.02, color=color, label=label)
+            for b, v in zip(bars, vals, strict=True):
+                ax.text(b.get_x() + b.get_width() / 2, v * 100 + 1.5, f'{v * 100:.0f}', ha='center', fontsize=9,
+                        color='#0b0b0b')
+        ax.set_xticks(range(len(names)), [f"{label}\n({guard_summary[k]['n']} примеров)" for k, label in names])
+        ax.set_ylim(0, 112)
+        ax.set_ylabel('Доля верных решений фильтра, %')
+        ax.legend(frameon=False, ncol=3, loc='upper center', bbox_to_anchor=(0.5, 1.13))
+        ax.grid(axis='x', visible=False)
+        fig.tight_layout()
+        fig.savefig(out / 'guard.png', dpi=200)
         plt.close(fig)
 
 
