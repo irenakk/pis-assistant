@@ -1,9 +1,4 @@
-"""Раздел тестовых вопросов: тема курса, подготовка к зачету, вопросы к экзамену
-
-Revision ID: 0004
-Revises: 0003
-Create Date: 2026-12-04 00:45:00
-"""
+"""Раздел тестовых вопросов: тема курса, подготовка к зачету, вопросы к экзамену"""
 import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
 

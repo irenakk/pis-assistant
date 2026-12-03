@@ -369,8 +369,8 @@ def retrieval_summary(items: list[dict], profile: dict) -> dict:
 
 
 CHARS_PER_TOKEN = 3.5      # оценка для русского текста, если платформа не сообщает число токенов
-PRICE_IN, PRICE_OUT = 200, 300  # руб. за 1 млн входных и выходных токенов Qwen3.6 35B (таблица 6 главы 2)
-MONTHLY_QUESTIONS = 7296   # расчетная нагрузка: 60 студентов, 121,6 вопроса в месяц (глава 2)
+PRICE_IN, PRICE_OUT = 200, 300  # руб. за 1 млн входных и выходных токенов Qwen3.6 35B
+MONTHLY_QUESTIONS = 7296   # расчетная нагрузка: 60 студентов, 121,6 вопроса в месяц
 
 
 def token_summary(answers: list[dict]) -> dict:
