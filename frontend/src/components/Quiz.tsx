@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api';
-import type { AttemptResult, Course, NewAchievement, Task } from '../types';
+import type { AttemptResult, Course, NewAchievement, Task, TaskSection } from '../types';
 
 interface Props {
   course: Course;
@@ -9,7 +9,14 @@ interface Props {
   onAchievements: (items: NewAchievement[]) => void;
 }
 
+/** Отдельные вкладки тестов помимо тем курса. */
+export const EXTRA_SECTIONS: { id: Exclude<TaskSection, 'topic'>; label: string; caption: string }[] = [
+  { id: 'credit', label: 'Зачет', caption: 'Подготовка к зачету: вопросы по темам 1–4' },
+  { id: 'exam', label: 'Экзамен', caption: 'Вопросы к экзамену по курсу' },
+];
+
 export default function Quiz({ course, topicId, onTopic, onAchievements }: Props) {
+  const [section, setSection] = useState<TaskSection>('topic');
   const [tasks, setTasks] = useState<Task[] | null>(null);
   const [setTitle, setSetTitle] = useState<string | null>(null);
   const [index, setIndex] = useState(0);
@@ -19,15 +26,20 @@ export default function Quiz({ course, topicId, onTopic, onAchievements }: Props
   const topic = course.topics.find((t) => t.id === topicId);
 
   useEffect(() => {
-    if (!topicId) return;
+    setSection('topic'); // переход к теме из диалога или боковой панели
+  }, [topicId]);
+
+  useEffect(() => {
+    if (section === 'topic' && !topicId) return;
     setTasks(null);
     setSetTitle(null);
     setIndex(0);
     setChosen(null);
     setResult(null);
     setScore(0);
-    api<Task[]>(`/api/tasks?topic_id=${topicId}&kind=quiz`).then(setTasks).catch(() => setTasks([]));
-  }, [topicId]);
+    const query = section === 'topic' ? `topic_id=${topicId}&section=topic` : `section=${section}`;
+    api<Task[]>(`/api/tasks?kind=quiz&${query}`).then(setTasks).catch(() => setTasks([]));
+  }, [topicId, section]);
 
   const sets: { title: string; items: Task[] }[] = [];
   for (const task of tasks ?? []) {
@@ -76,20 +88,37 @@ export default function Quiz({ course, topicId, onTopic, onAchievements }: Props
           <button
             key={t.id}
             role="tab"
-            aria-selected={t.id === topicId}
+            aria-selected={section === 'topic' && t.id === topicId}
             className="chip"
             title={t.title}
-            onClick={() => onTopic(t.id)}
+            onClick={() => {
+              setSection('topic');
+              onTopic(t.id);
+            }}
           >
             Тема {t.number}
           </button>
         ))}
+        {EXTRA_SECTIONS.map((s) => (
+          <button
+            key={s.id}
+            role="tab"
+            aria-selected={section === s.id}
+            className="chip chip-accent"
+            title={s.caption}
+            onClick={() => setSection(s.id)}
+          >
+            {s.label}
+          </button>
+        ))}
       </div>
-      {topic && <p className="topic-caption">{topic.title}</p>}
+      <p className="topic-caption">
+        {section === 'topic' ? topic?.title : EXTRA_SECTIONS.find((s) => s.id === section)?.caption}
+      </p>
       {!tasks ? (
         <p className="muted">Загрузка…</p>
       ) : !tasks.length ? (
-        <p className="muted">По этой теме пока нет тестовых вопросов.</p>
+        <p className="muted">В этом разделе пока нет тестовых вопросов.</p>
       ) : setTitle === null ? (
         <div className="test-list">
           {sets.map((s) => {

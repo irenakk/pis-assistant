@@ -77,11 +77,14 @@ export interface TaskOption {
   text_or_area: string;
 }
 
+export type TaskSection = 'topic' | 'credit' | 'exam';
+
 export interface Task {
   id: number;
   topic_id: number;
   kind: 'quiz' | 'find_error';
   notation: string | null;
+  section: TaskSection;
   set_title: string | null;
   prompt: string;
   image: string | null;
@@ -148,6 +151,19 @@ export interface TeacherStats {
 export interface TaskDraft {
   topic_number: number;
   kind: 'quiz';
+  section: TaskSection;
+  set_title: string;
   prompt: string;
-  options: { text_or_area: string; is_correct?: boolean; explanation?: string }[];
+  options: { id?: number; text_or_area: string; is_correct?: boolean; explanation?: string }[];
+}
+
+/** Вопрос банка заданий в рабочем месте преподавателя: с правильными вариантами и пояснениями. */
+export interface BankTask {
+  id: number;
+  topic_number: number;
+  section: TaskSection;
+  set_title: string | null;
+  prompt: string;
+  attempts: number;
+  options: { id: number; text_or_area: string; is_correct: boolean; explanation: string }[];
 }

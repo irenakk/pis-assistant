@@ -6,13 +6,14 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from pydantic import BaseModel, Field
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from ..config import get_settings
 from ..db import get_session
 from ..deps import teacher
 from ..indexing.extract import EXTRACTORS
 from ..llm.adapter import get_adapter
-from ..models import Chunk, Course, DocStatus, Document, Option, Task, TaskKind, Topic, User
+from ..models import Attempt, Chunk, Course, DocStatus, Document, Option, Task, TaskKind, TaskSection, Topic, User
 from ..services.stats import quality_report, teacher_stats
 
 router = APIRouter(prefix='/api/admin', tags=['admin'])
@@ -91,7 +92,8 @@ async def quality(days: int = 30, _: User = Depends(teacher), session: AsyncSess
 
 
 class OptionIn(BaseModel):
-    text_or_area: str
+    id: int | None = None  # вариант уже сохраненного вопроса; без id – новый вариант
+    text_or_area: str = Field(min_length=1)
     is_correct: bool = False
     explanation: str = ''
 
@@ -99,29 +101,98 @@ class OptionIn(BaseModel):
 class TaskIn(BaseModel):
     topic_number: int
     kind: TaskKind = TaskKind.quiz
+    section: TaskSection = TaskSection.topic
     notation: str | None = None
     set_title: str | None = None
     prompt: str = Field(min_length=5)
     image: str | None = None
-    options: list[OptionIn] = Field(min_length=2)
+    options: list[OptionIn] = Field(min_length=2, max_length=8)
+
+
+DEFAULT_SET = {TaskSection.topic: 'Дополнительный тест', TaskSection.credit: 'Зачет. Дополнительные вопросы',
+               TaskSection.exam: 'Экзамен. Дополнительные вопросы'}
+
+
+async def _topic_id(session: AsyncSession, number: int) -> int:
+    topic_id = (await session.execute(select(Topic.id).where(
+        Topic.course_id == await _course_id(session), Topic.number == number))).scalar_one_or_none()
+    if topic_id is None:
+        raise HTTPException(400, 'Тема не найдена')
+    return topic_id
+
+
+def _check_options(data: TaskIn) -> None:
+    if sum(o.is_correct for o in data.options) != 1:
+        raise HTTPException(400, 'Должен быть ровно один правильный вариант')
+
+
+@router.get('/tasks')
+async def list_bank(_: User = Depends(teacher), session: AsyncSession = Depends(get_session)):
+    """Банк тестовых вопросов для редактирования: с правильными вариантами, пояснениями и числом попыток."""
+    attempts = dict((await session.execute(
+        select(Option.task_id, func.count(Attempt.id)).join(Attempt, Attempt.option_id == Option.id)
+        .group_by(Option.task_id))).all())
+    rows = (await session.execute(
+        select(Task, Topic.number).join(Topic, Topic.id == Task.topic_id).options(selectinload(Task.options))
+        .where(Task.kind == TaskKind.quiz).order_by(Task.section, Topic.number, Task.id))).all()
+    return [{'id': t.id, 'topic_number': number, 'section': t.section.value, 'set_title': t.set_title,
+             'prompt': t.prompt, 'attempts': attempts.get(t.id, 0),
+             'options': [{'id': o.id, 'text_or_area': o.text_or_area, 'is_correct': o.is_correct,
+                          'explanation': o.explanation} for o in t.options]} for t, number in rows]
 
 
 @router.post('/tasks')
 async def create_task(data: TaskIn, _: User = Depends(teacher), session: AsyncSession = Depends(get_session)):
-    if sum(o.is_correct for o in data.options) != 1:
-        raise HTTPException(400, 'Должен быть ровно один правильный вариант')
-    topic_id = (await session.execute(select(Topic.id).where(Topic.number == data.topic_number))).scalar_one()
-    task = Task(topic_id=topic_id, kind=data.kind, notation=data.notation,
-                set_title=data.set_title or 'Дополнительный тест', prompt=data.prompt, image=data.image,
-                options=[Option(**o.model_dump()) for o in data.options])
+    _check_options(data)
+    task = Task(topic_id=await _topic_id(session, data.topic_number), kind=data.kind, section=data.section,
+                notation=data.notation, set_title=(data.set_title or '').strip() or DEFAULT_SET[data.section],
+                prompt=data.prompt, image=data.image,
+                options=[Option(**o.model_dump(exclude={'id'})) for o in data.options])
     session.add(task)
     await session.commit()
     return {'id': task.id}
 
 
+@router.put('/tasks/{task_id}')
+async def update_task(task_id: int, data: TaskIn, _: User = Depends(teacher),
+                      session: AsyncSession = Depends(get_session)):
+    """Изменение вопроса: варианты с id обновляются, без id – добавляются, отсутствующие – удаляются."""
+    _check_options(data)
+    task = (await session.execute(select(Task).options(selectinload(Task.options))
+                                  .where(Task.id == task_id, Task.kind == TaskKind.quiz))).scalar_one_or_none()
+    if task is None:
+        raise HTTPException(404, 'Вопрос не найден')
+    task.topic_id = await _topic_id(session, data.topic_number)
+    task.section = data.section
+    task.set_title = (data.set_title or '').strip() or DEFAULT_SET[data.section]
+    task.prompt = data.prompt
+    by_id = {o.id: o for o in task.options}
+    options = []
+    for item in data.options:
+        option = by_id.get(item.id) if item.id else None
+        if option is None:
+            option = Option()
+        option.text_or_area, option.is_correct, option.explanation = item.text_or_area, item.is_correct, item.explanation
+        options.append(option)
+    task.options = options  # варианты, которых нет в запросе, удаляются вместе с попытками
+    await session.commit()
+    return {'id': task.id}
+
+
+@router.delete('/tasks/{task_id}')
+async def delete_task(task_id: int, _: User = Depends(teacher), session: AsyncSession = Depends(get_session)):
+    task = (await session.execute(select(Task).where(Task.id == task_id, Task.kind == TaskKind.quiz))
+            ).scalar_one_or_none()
+    if task is None:
+        raise HTTPException(404, 'Вопрос не найден')
+    await session.delete(task)
+    await session.commit()
+    return {'ok': True}
+
+
 @router.post('/tasks/draft')
 async def draft_task(topic_number: int, _: User = Depends(teacher), session: AsyncSession = Depends(get_session)):
-    """Черновик тестового вопроса по фрагментам темы; преподаватель проверяет его перед сохранением (ФТ-9)."""
+    """Черновик тестового вопроса по фрагментам темы; преподаватель проверяет его перед сохранением (ФТ-10)."""
     rows = (await session.execute(select(Chunk.text).join(Topic, Topic.id == Chunk.topic_id)
                                   .where(Topic.number == topic_number).order_by(func.random()).limit(3))).scalars()
     context = '\n\n'.join(rows)

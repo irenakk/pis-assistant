@@ -66,6 +66,13 @@ class TaskKind(enum.StrEnum):
     find_error = 'find_error'
 
 
+class TaskSection(enum.StrEnum):
+    """Раздел тестов: вопросы по теме курса, подготовка к зачету, вопросы к экзамену."""
+    topic = 'topic'
+    credit = 'credit'
+    exam = 'exam'
+
+
 def _enum(e):
     return Enum(e, name=e.__name__.lower(), values_callable=lambda x: [i.value for i in x])
 
@@ -167,6 +174,8 @@ class Task(Base):
     kind: Mapped[TaskKind] = mapped_column(_enum(TaskKind))
     notation: Mapped[str | None] = mapped_column(String(64))
     set_title: Mapped[str | None] = mapped_column(String(255))
+    section: Mapped[TaskSection] = mapped_column(_enum(TaskSection), default=TaskSection.topic,
+                                                 server_default=TaskSection.topic.value)
     prompt: Mapped[str] = mapped_column(Text)
     image: Mapped[str | None] = mapped_column(String(500))
     options: Mapped[list['Option']] = relationship(order_by='Option.id', cascade='all, delete-orphan')

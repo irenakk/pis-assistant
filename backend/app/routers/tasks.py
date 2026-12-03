@@ -11,7 +11,7 @@ from ..config import get_settings
 from ..db import get_session, sessionmaker
 from ..deps import current_user
 from ..llm.adapter import get_adapter
-from ..models import Attempt, Course, Option, Task, TaskKind, Topic, User
+from ..models import Attempt, Course, Option, Task, TaskKind, TaskSection, Topic, User
 from ..rag import retriever
 from ..rag.orchestrator import sse
 from ..rag.prompt import NO_ANSWER, SYSTEM
@@ -28,7 +28,7 @@ def task_out(t: Task, solved: bool = False) -> dict:
     # устойчивое перемешивание вариантов, чтобы правильный ответ не стоял всегда первым
     opts = sorted(t.options, key=lambda o: hashlib.md5(f'{t.id}:{o.id}'.encode()).hexdigest())
     return {'id': t.id, 'topic_id': t.topic_id, 'kind': t.kind.value, 'notation': t.notation,
-            'set_title': t.set_title, 'prompt': t.prompt, 'solved': solved,
+            'section': t.section.value, 'set_title': t.set_title, 'prompt': t.prompt, 'solved': solved,
             'image': f'/api/static/{t.image}' if t.image else None,
             'options': [{'id': o.id, 'text_or_area': o.text_or_area} for o in opts]}
 
@@ -41,14 +41,16 @@ async def _solved_ids(session: AsyncSession, user_id: int) -> set[int]:
 
 
 @router.get('')
-async def list_tasks(topic_id: int | None = None, kind: TaskKind | None = None, user: User = Depends(current_user),
-                     session: AsyncSession = Depends(get_session)):
+async def list_tasks(topic_id: int | None = None, kind: TaskKind | None = None, section: TaskSection | None = None,
+                     user: User = Depends(current_user), session: AsyncSession = Depends(get_session)):
     from sqlalchemy.orm import selectinload
     q = select(Task).options(selectinload(Task.options)).order_by(Task.id)
     if topic_id:
         q = q.where(Task.topic_id == topic_id)
     if kind:
         q = q.where(Task.kind == kind)
+    if section:
+        q = q.where(Task.section == section)
     solved = await _solved_ids(session, user.id)
     return [task_out(t, t.id in solved) for t in (await session.execute(q)).scalars()]
 

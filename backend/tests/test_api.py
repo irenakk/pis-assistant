@@ -253,3 +253,54 @@ async def test_cli_load_corpus_and_report(tmp_path, capsys, indexed_corpus):
     out = capsys.readouterr().out
     assert 'добавлен документ: lekciya_4_uml.md' in out and 'notes.exe' not in out
     assert "индексация завершена: {'indexed':" in out and 'промпт tutor-v3' in out
+
+
+async def test_quiz_sections_for_students(client):
+    h = await auth_headers(client, 'student_sections')
+    counts = {}
+    for section in ('topic', 'credit', 'exam'):
+        tasks = (await client.get('/api/tasks', headers=h, params={'kind': 'quiz', 'section': section})).json()
+        assert all(t['section'] == section for t in tasks)
+        counts[section] = len(tasks)
+    assert counts['credit'] == 40 and counts['exam'] == 25 and counts['topic'] >= 80
+
+
+async def test_teacher_edits_quiz_bank_and_reseed_keeps_changes(client, teacher_headers):
+    from sqlalchemy import func, select
+
+    from app import db
+    from app.models import Task, TaskKind
+    from app.seed import seed
+
+    bank = (await client.get('/api/admin/tasks', headers=teacher_headers)).json()
+    assert len(bank) >= 145 and all(sum(o['is_correct'] for o in t['options']) == 1 for t in bank)
+    body = {'topic_number': 8, 'section': 'exam', 'set_title': '', 'prompt': 'Что входит в рабочую документацию?',
+            'options': [{'text_or_area': 'Эксплуатационные документы', 'is_correct': True, 'explanation': 'ГОСТ 34'},
+                        {'text_or_area': 'Только реклама'}]}
+    task_id = (await client.post('/api/admin/tasks', headers=teacher_headers, json=body)).json()['id']
+    created = next(t for t in (await client.get('/api/admin/tasks', headers=teacher_headers)).json() if t['id'] == task_id)
+    assert created['section'] == 'exam' and created['set_title'] == 'Экзамен. Дополнительные вопросы'
+
+    first, second = created['options']
+    body = {'topic_number': 7, 'section': 'exam', 'set_title': 'Экзамен. Документация',
+            'prompt': 'Что входит в состав рабочей документации?',
+            'options': [{'id': first['id'], 'text_or_area': 'Эксплуатационные документы', 'is_correct': False},
+                        {'text_or_area': 'Программа и методика испытаний', 'is_correct': True}]}
+    assert (await client.put(f'/api/admin/tasks/{task_id}', headers=teacher_headers, json=body)).status_code == 200
+    body['options'][1]['is_correct'] = False
+    assert (await client.put(f'/api/admin/tasks/{task_id}', headers=teacher_headers, json=body)).status_code == 400
+    edited = next(t for t in (await client.get('/api/admin/tasks', headers=teacher_headers)).json() if t['id'] == task_id)
+    assert edited['topic_number'] == 7 and edited['prompt'].startswith('Что входит в состав')
+    ids = [o['id'] for o in edited['options']]
+    assert ids[0] == first['id'] and second['id'] not in ids
+
+    async with db.sessionmaker()() as session:  # повторный запуск не возвращает начальный банк поверх правок
+        count = select(func.count()).select_from(Task).where(Task.kind == TaskKind.quiz)
+        before = (await session.execute(count)).scalar_one()
+        await seed(session, 'teacher', 'teacher-pass')
+        assert (await session.execute(count)).scalar_one() == before
+
+    assert (await client.delete(f'/api/admin/tasks/{task_id}', headers=teacher_headers)).status_code == 200
+    assert (await client.delete(f'/api/admin/tasks/{task_id}', headers=teacher_headers)).status_code == 404
+    h = await auth_headers(client, 'student_after_delete')
+    assert all(t['id'] != task_id for t in (await client.get('/api/tasks', headers=h, params={'kind': 'quiz'})).json())

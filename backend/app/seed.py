@@ -1,20 +1,27 @@
 """Начальное наполнение: курс, темы, достижения, банк заданий.
 
-Повторный запуск не дублирует курс и дополняет банк заданий, если появились новые вопросы.
+Тестовые вопросы хранятся в базе данных и редактируются преподавателем. Начальный банк из файла
+seed_data/quizzes.json загружается один раз – при первом запуске, когда тестовых вопросов в базе еще нет.
+Повторный запуск не дублирует курс и не перезаписывает изменения преподавателя.
 """
+import json
 from datetime import UTC, datetime
 from pathlib import Path
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from .models import Achievement, Course, Option, Role, Task, TaskKind, Topic, User
+from .models import Achievement, Course, Option, Role, Task, TaskKind, TaskSection, Topic, User
 from .security import hash_password
 from .seed_data import diagrams
-from .seed_data.quizzes import QUIZ
 from .services.progress import ACHIEVEMENTS
 
 STATIC_DIR = Path(__file__).parent / 'seed_data' / 'static'
+QUIZ_FILE = Path(__file__).parent / 'seed_data' / 'quizzes.json'
+
+
+def load_quiz_bank(path: Path = QUIZ_FILE) -> list[dict]:
+    return json.loads(path.read_text('utf-8'))
 
 TOPICS = [
     'Основы проектирования информационных систем (жизненный цикл и сбор требований)',
@@ -54,19 +61,18 @@ def _options(pairs):
 
 
 async def ensure_bank(session: AsyncSession, by_number: dict[int, int]) -> int:
-    """Добавляет отсутствующие задания и проставляет название набора уже существующим."""
-    existing = {task.prompt: task for task in (await session.execute(select(Task))).scalars()}
+    """Загружает начальный банк тестов в пустую базу и добавляет отсутствующие задания «Найди ошибку»."""
     added = 0
-    for item in QUIZ:
-        task = existing.get(item['prompt'])
-        if task is None:
-            task = Task(topic_id=by_number[item['topic']], kind=TaskKind.quiz, notation=item['notation'],
-                        set_title=item['set_title'], prompt=item['prompt'], options=_options(item['options']))
-            session.add(task)
-            existing[item['prompt']] = task
+    quizzes = (await session.execute(select(func.count()).select_from(Task).where(Task.kind == TaskKind.quiz))
+               ).scalar_one()
+    if not quizzes:
+        for item in load_quiz_bank():
+            session.add(Task(topic_id=by_number[item['topic']], kind=TaskKind.quiz, notation=item['notation'],
+                             section=TaskSection(item['section']), set_title=item['set_title'], prompt=item['prompt'],
+                             options=_options((o['text'], o['correct'], o['explanation']) for o in item['options'])))
             added += 1
-        elif task.set_title != item['set_title']:
-            task.set_title = item['set_title']
+    existing = {task.prompt: task for task in (await session.execute(
+        select(Task).where(Task.kind == TaskKind.find_error))).scalars()}
     for topic, notation, prompt, image, zones in FIND_ERROR:
         task = existing.get(prompt)
         if task is None:

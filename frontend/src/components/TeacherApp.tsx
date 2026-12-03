@@ -1,6 +1,6 @@
 import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { api, upload } from '../api';
-import type { Course, DocumentRow, Session, TaskDraft, TeacherStats } from '../types';
+import type { BankTask, Course, DocumentRow, Session, TaskDraft, TaskSection, TeacherStats } from '../types';
 import Header, { useHashTab } from './Header';
 import WeeklyChart from './WeeklyChart';
 
@@ -261,24 +261,74 @@ function MaterialsPage({ course }: { course: Course | null }) {
   );
 }
 
-const EMPTY = (): TaskDraft => ({
-  topic_number: 1,
+type BankFilter = { section: TaskSection; topic: number };
+
+const SECTION_LABEL: Record<TaskSection, string> = {
+  topic: 'Тема курса',
+  credit: 'Подготовка к зачету',
+  exam: 'Вопросы к экзамену',
+};
+
+const EMPTY = (filter: BankFilter): TaskDraft => ({
+  topic_number: filter.topic,
   kind: 'quiz',
+  section: filter.section,
+  set_title: '',
   prompt: '',
   options: [0, 1, 2, 3].map((i) => ({ text_or_area: '', is_correct: i === 0, explanation: '' })),
 });
 
 function TaskBank({ course }: { course: Course | null }) {
-  const [draft, setDraft] = useState<TaskDraft>(EMPTY);
+  const [bank, setBank] = useState<BankTask[] | null>(null);
+  const [filter, setFilter] = useState<BankFilter>({ section: 'topic', topic: 1 });
+  const [editing, setEditing] = useState<number | 'new' | null>(null);
+  const [draft, setDraft] = useState<TaskDraft>(EMPTY({ section: 'topic', topic: 1 }));
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const load = useCallback(() => {
+    api<BankTask[]>('/api/admin/tasks').then(setBank).catch(() => setBank([]));
+  }, []);
+  useEffect(load, [load]);
+
+  const shown = (bank ?? []).filter((t) =>
+    filter.section === 'topic' ? t.section === 'topic' && t.topic_number === filter.topic : t.section === filter.section,
+  );
+  const sets: { title: string; items: BankTask[] }[] = [];
+  for (const t of shown) {
+    const title = t.set_title || 'Без набора';
+    const found = sets.find((x) => x.title === title);
+    if (found) found.items.push(t);
+    else sets.push({ title, items: [t] });
+  }
+  const setTitles = [...new Set((bank ?? []).filter((t) => t.section === draft.section).map((t) => t.set_title ?? ''))];
+
+  function openNew() {
+    setDraft(EMPTY(filter));
+    setEditing('new');
+    setMessage(null);
+  }
+
+  function openEdit(t: BankTask) {
+    setDraft({
+      topic_number: t.topic_number,
+      kind: 'quiz',
+      section: t.section,
+      set_title: t.set_title ?? '',
+      prompt: t.prompt,
+      options: t.options.map((o) => ({ ...o })),
+    });
+    setEditing(t.id);
+    setMessage(null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
 
   async function suggest() {
     setBusy(true);
     setMessage(null);
     try {
       const d = await api<TaskDraft>(`/api/admin/tasks/draft?topic_number=${draft.topic_number}`, { body: {} });
-      setDraft({ ...d, options: d.options.map((o) => ({ explanation: '', is_correct: false, ...o })) });
+      setDraft({ ...draft, prompt: d.prompt, options: d.options.map((o) => ({ explanation: '', is_correct: false, ...o })) });
       setMessage({ ok: true, text: 'Черновик предложен моделью по материалам темы. Проверьте его перед сохранением.' });
     } catch (e) {
       setMessage({ ok: false, text: (e as Error).message });
@@ -290,12 +340,22 @@ function TaskBank({ course }: { course: Course | null }) {
   async function save(e: FormEvent) {
     e.preventDefault();
     try {
-      await api('/api/admin/tasks', { body: draft });
-      setDraft({ ...EMPTY(), topic_number: draft.topic_number });
-      setMessage({ ok: true, text: 'Вопрос добавлен в банк заданий.' });
+      if (editing === 'new') await api('/api/admin/tasks', { body: draft });
+      else await api(`/api/admin/tasks/${editing}`, { method: 'PUT', body: draft });
+      setMessage({ ok: true, text: editing === 'new' ? 'Вопрос добавлен в банк заданий.' : 'Изменения сохранены.' });
+      setEditing(null);
+      load();
     } catch (err) {
       setMessage({ ok: false, text: (err as Error).message });
     }
+  }
+
+  async function remove(t: BankTask) {
+    const warning = t.attempts ? ` Вместе с ним будут удалены попытки студентов (${t.attempts}).` : '';
+    if (!window.confirm(`Удалить вопрос «${t.prompt}»?${warning}`)) return;
+    await api(`/api/admin/tasks/${t.id}`, { method: 'DELETE' });
+    if (editing === t.id) setEditing(null);
+    load();
   }
 
   const setOption = (i: number, patch: Partial<TaskDraft['options'][number]>) =>
@@ -306,57 +366,190 @@ function TaskBank({ course }: { course: Course | null }) {
       ),
     }));
 
+  const removeOption = (i: number) =>
+    setDraft((d) => {
+      const options = d.options.filter((_, j) => j !== i);
+      if (!options.some((o) => o.is_correct) && options.length) options[0] = { ...options[0], is_correct: true };
+      return { ...d, options };
+    });
+
   return (
-    <section className="page narrow">
-      <h1 className="page-title">Новый тестовый вопрос</h1>
-      <form className="card form" onSubmit={save}>
-        <div className="row align-end">
-          <label className="grow">
-            Тема
-            <select value={draft.topic_number} onChange={(e) => setDraft({ ...draft, topic_number: Number(e.target.value) })}>
-              {course?.topics.map((t) => (
-                <option key={t.id} value={t.number}>
-                  {t.number}. {t.title}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button type="button" className="btn primary" onClick={() => void suggest()} disabled={busy}>
-            {busy ? 'Модель готовит черновик…' : 'Предложить черновик'}
+    <section className="page" aria-label="Банк заданий">
+      <div className="section-head">
+        <h1 className="page-title">Банк заданий</h1>
+        <button className="btn primary" onClick={openNew}>
+          + Новый вопрос
+        </button>
+      </div>
+      <div className="topic-chips" role="tablist" aria-label="Раздел банка заданий">
+        {course?.topics.map((t) => (
+          <button
+            key={t.id}
+            role="tab"
+            className="chip"
+            title={t.title}
+            aria-selected={filter.section === 'topic' && filter.topic === t.number}
+            onClick={() => setFilter({ section: 'topic', topic: t.number })}
+          >
+            Тема {t.number}
           </button>
-        </div>
-        <label>
-          Вопрос
-          <textarea value={draft.prompt} onChange={(e) => setDraft({ ...draft, prompt: e.target.value })} rows={2} required />
-        </label>
-        <fieldset className="options-edit">
-          <legend>Варианты ответа (отметьте правильный)</legend>
-          {draft.options.map((o, i) => (
-            <div key={i} className="option-edit">
+        ))}
+        {(['credit', 'exam'] as const).map((s) => (
+          <button
+            key={s}
+            role="tab"
+            className="chip chip-accent"
+            aria-selected={filter.section === s}
+            onClick={() => setFilter({ ...filter, section: s })}
+          >
+            {s === 'credit' ? 'Зачет' : 'Экзамен'}
+          </button>
+        ))}
+      </div>
+      {message && !editing && <p className={message.ok ? 'success' : 'error'}>{message.text}</p>}
+
+      {editing !== null && (
+        <form className="card form bank-editor" onSubmit={save}>
+          <h2>{editing === 'new' ? 'Новый тестовый вопрос' : 'Изменение вопроса'}</h2>
+          <div className="bank-fields">
+            <label>
+              Раздел
+              <select
+                value={draft.section}
+                onChange={(e) => setDraft({ ...draft, section: e.target.value as TaskSection, set_title: '' })}
+              >
+                {(Object.keys(SECTION_LABEL) as TaskSection[]).map((s) => (
+                  <option key={s} value={s}>
+                    {SECTION_LABEL[s]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Тема
+              <select value={draft.topic_number} onChange={(e) => setDraft({ ...draft, topic_number: Number(e.target.value) })}>
+                {course?.topics.map((t) => (
+                  <option key={t.id} value={t.number}>
+                    {t.number}. {t.title}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Набор
               <input
-                type="radio"
-                name="correct"
-                checked={!!o.is_correct}
-                onChange={() => setOption(i, { is_correct: true })}
-                aria-label={`Вариант ${i + 1} правильный`}
+                list="bank-sets"
+                value={draft.set_title}
+                onChange={(e) => setDraft({ ...draft, set_title: e.target.value })}
+                placeholder="Название набора, например «Тест 3. Стандарты»"
               />
-              <input
-                value={o.text_or_area}
-                onChange={(e) => setOption(i, { text_or_area: e.target.value })}
-                placeholder={`Вариант ${i + 1}`}
-                required
-              />
-              <input
-                value={o.explanation ?? ''}
-                onChange={(e) => setOption(i, { explanation: e.target.value })}
-                placeholder="Пояснение к варианту"
-              />
-            </div>
-          ))}
-        </fieldset>
-        {message && <p className={message.ok ? 'success' : 'error'}>{message.text}</p>}
-        <button className="btn primary">Сохранить вопрос</button>
-      </form>
+              <datalist id="bank-sets">
+                {setTitles.map((t) => (
+                  <option key={t} value={t} />
+                ))}
+              </datalist>
+            </label>
+          </div>
+          <label>
+            Вопрос
+            <textarea value={draft.prompt} onChange={(e) => setDraft({ ...draft, prompt: e.target.value })} rows={2} required />
+          </label>
+          <fieldset className="options-edit">
+            <legend>Варианты ответа (отметьте правильный)</legend>
+            {draft.options.map((o, i) => (
+              <div key={o.id ?? `new-${i}`} className="option-edit with-remove">
+                <input
+                  type="radio"
+                  name="correct"
+                  checked={!!o.is_correct}
+                  onChange={() => setOption(i, { is_correct: true })}
+                  aria-label={`Вариант ${i + 1} правильный`}
+                />
+                <input
+                  value={o.text_or_area}
+                  onChange={(e) => setOption(i, { text_or_area: e.target.value })}
+                  placeholder={`Вариант ${i + 1}`}
+                  required
+                />
+                <input
+                  value={o.explanation ?? ''}
+                  onChange={(e) => setOption(i, { explanation: e.target.value })}
+                  placeholder="Пояснение к варианту"
+                />
+                <button
+                  type="button"
+                  className="btn ghost small"
+                  onClick={() => removeOption(i)}
+                  disabled={draft.options.length <= 2}
+                  aria-label={`Удалить вариант ${i + 1}`}
+                >
+                  ✕
+                </button>
+              </div>
+            ))}
+            {draft.options.length < 8 && (
+              <button
+                type="button"
+                className="link add-option"
+                onClick={() => setDraft({ ...draft, options: [...draft.options, { text_or_area: '', is_correct: false, explanation: '' }] })}
+              >
+                + Добавить вариант
+              </button>
+            )}
+          </fieldset>
+          {message && <p className={message.ok ? 'success' : 'error'}>{message.text}</p>}
+          <div className="row">
+            <button className="btn primary">{editing === 'new' ? 'Добавить вопрос' : 'Сохранить изменения'}</button>
+            {editing === 'new' && (
+              <button type="button" className="btn" onClick={() => void suggest()} disabled={busy}>
+                {busy ? 'Модель готовит черновик…' : 'Предложить черновик'}
+              </button>
+            )}
+            <button type="button" className="btn ghost" onClick={() => setEditing(null)}>
+              Отмена
+            </button>
+          </div>
+        </form>
+      )}
+
+      {!bank ? (
+        <p className="muted">Загрузка…</p>
+      ) : !sets.length ? (
+        <p className="muted">В этом разделе пока нет вопросов.</p>
+      ) : (
+        sets.map((s) => (
+          <div key={s.title} className="bank-set">
+            <h2 className="block-title">
+              {s.title} <span className="muted small">· {s.items.length} вопр.</span>
+            </h2>
+            <ol className="bank-list">
+              {s.items.map((t) => {
+                const right = t.options.find((o) => o.is_correct);
+                return (
+                  <li key={t.id} className={`card bank-item${editing === t.id ? ' editing' : ''}`}>
+                    <div className="bank-text">
+                      <p className="bank-prompt">{t.prompt}</p>
+                      <p className="muted small">
+                        Верный ответ: {right?.text_or_area ?? '—'}
+                        {filter.section !== 'topic' && ` · тема ${t.topic_number}`}
+                        {t.attempts > 0 && ` · попыток: ${t.attempts}`}
+                      </p>
+                    </div>
+                    <div className="actions">
+                      <button className="btn small" onClick={() => openEdit(t)}>
+                        Изменить
+                      </button>
+                      <button className="btn small danger" onClick={() => void remove(t)}>
+                        Удалить
+                      </button>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+        ))
+      )}
     </section>
   );
 }
