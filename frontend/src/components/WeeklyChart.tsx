@@ -8,7 +8,8 @@ export default function WeeklyChart({ data, label }: { data: Point[]; label: str
   const pad = { l: 40, r: 16, t: 16, b: 32 };
   const max = Math.max(...data.map((d) => d.count), 1);
   const step = Math.pow(10, Math.floor(Math.log10(max)));
-  const top = Math.ceil(max / step) * step;
+  let top = Math.ceil(max / step) * step;
+  if (top % 2) top += step === 1 ? 1 : 0; // средняя отметка оси – целое число вопросов
   const x = (i: number) => pad.l + (data.length === 1 ? (W - pad.l - pad.r) / 2 : (i * (W - pad.l - pad.r)) / (data.length - 1));
   const y = (v: number) => H - pad.b - (v / top) * (H - pad.t - pad.b);
   const ticks = [0, top / 2, top];
