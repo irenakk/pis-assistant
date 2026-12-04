@@ -1,4 +1,4 @@
-import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from 'react';
+import { type FormEvent, type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from 'react';
 import { api, stream } from '../api';
 import type { ChatMessage, Course, DialogSummary, NewAchievement } from '../types';
 import AnswerText from './AnswerText';
@@ -12,22 +12,45 @@ const EXAMPLES = [
 
 interface Props {
   course: Course;
+  side: ReactNode;
   onAchievements: (items: NewAchievement[]) => void;
   onCheckTopic: (topicId: number) => void;
 }
 
-export default function Chat({ course, onAchievements, onCheckTopic }: Props) {
+export default function Chat({ course, side, onAchievements, onCheckTopic }: Props) {
   const [dialogs, setDialogs] = useState<DialogSummary[]>([]);
   const [dialogId, setDialogId] = useState<number | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [question, setQuestion] = useState('');
   const [busy, setBusy] = useState(false);
+  const [menu, setMenu] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
 
   async function openDialog(id: number) {
+    setMenu(false);
     setDialogId(id);
     setMessages(await api<ChatMessage[]>(`/api/chat/dialogs/${id}/messages`));
   }
+
+  function startNew() {
+    setMenu(false);
+    setDialogId(null);
+    setMessages([]);
+  }
+
+  useEffect(() => {
+    if (!menu) return;
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key === 'Escape') setMenu(false);
+    };
+    document.addEventListener('keydown', onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [menu]);
 
   // при открытии раздела восстанавливается последний диалог и список прошлых
   useEffect(() => {
@@ -102,53 +125,81 @@ export default function Chat({ course, onAchievements, onCheckTopic }: Props) {
   }
 
   const topicNumber = (topicId: number | null) => course.topics.find((t) => t.id === topicId)?.number;
+  const newDisabled = busy || (dialogId === null && !messages.length);
+
+  const dialogList = () => (
+    <aside className="dialog-rail" aria-label="Прошлые диалоги">
+      <p className="dialog-rail-title">Прошлые диалоги</p>
+      {!dialogs.length && <p className="muted small">Пока нет сохраненных диалогов.</p>}
+      {dialogs.map((d) => (
+        <button
+          key={d.id}
+          className="dialog-item"
+          aria-current={d.id === dialogId}
+          disabled={busy}
+          onClick={() => void openDialog(d.id)}
+        >
+          <span className="dialog-preview">{d.preview || 'Пустой диалог'}</span>
+          <span className="muted small">
+            {new Date(d.started_at).toLocaleString('ru-RU', {
+              day: 'numeric',
+              month: 'short',
+              hour: '2-digit',
+              minute: '2-digit',
+            })}
+          </span>
+        </button>
+      ))}
+    </aside>
+  );
 
   return (
     <section className="chat" aria-label="Диалог с помощником">
       <div className="chat-toolbar">
-        <h1 className="page-title">Диалог с помощником</h1>
         <button
-          className="btn ghost"
-          onClick={() => {
-            setDialogId(null);
-            setMessages([]);
-          }}
-          disabled={busy || (dialogId === null && !messages.length)}
+          type="button"
+          className="nav-toggle"
+          aria-expanded={menu}
+          aria-controls="study-menu"
+          onClick={() => setMenu(true)}
         >
+          <span className="burger" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </span>
+          Меню
+        </button>
+        <h1 className="page-title">Диалог с помощником</h1>
+        <button type="button" className="btn ghost new-dialog" onClick={startNew} disabled={newDisabled}>
           Новый диалог
         </button>
       </div>
+      {menu && (
+        <button type="button" className="nav-scrim" aria-label="Закрыть меню" onClick={() => setMenu(false)} />
+      )}
+      <div id="study-menu" className="mobile-drawer" hidden={!menu}>
+        <div className="drawer-head">
+          <strong>Меню</strong>
+          <button type="button" className="btn small" onClick={() => setMenu(false)}>
+            Закрыть
+          </button>
+        </div>
+        <button type="button" className="btn wide" onClick={startNew} disabled={newDisabled}>
+          Новый диалог
+        </button>
+        <div onClick={(e) => (e.target as HTMLElement).closest('.topic') && setMenu(false)}>{side}</div>
+        {dialogList()}
+      </div>
       <div className="chat-body">
-        <aside className="dialog-rail" aria-label="Прошлые диалоги">
-          <p className="dialog-rail-title">Прошлые диалоги</p>
-          {!dialogs.length && <p className="muted small">Пока нет сохраненных диалогов.</p>}
-          {dialogs.map((d) => (
-            <button
-              key={d.id}
-              className="dialog-item"
-              aria-current={d.id === dialogId}
-              disabled={busy}
-              onClick={() => void openDialog(d.id)}
-            >
-              <span className="dialog-preview">{d.preview || 'Пустой диалог'}</span>
-              <span className="muted small">
-                {new Date(d.started_at).toLocaleString('ru-RU', {
-                  day: 'numeric',
-                  month: 'short',
-                  hour: '2-digit',
-                  minute: '2-digit',
-                })}
-              </span>
-            </button>
-          ))}
-        </aside>
+        <div className="desktop-rail">{dialogList()}</div>
       <div className="messages">
         {!messages.length && (
           <div className="welcome">
             <h2>Задайте вопрос по материалам курса</h2>
             <p className="muted">
               Помощник ищет ответ в учебных материалах курса. Готовые решения учебных работ он не выдает, а помогает
-              разобраться, как их выполнить. Прошлый разговор остается в списке слева.
+              разобраться, как их выполнить. Прошлый разговор сохраняется в списке диалогов.
             </p>
             <div className="examples">
               {EXAMPLES.map((q) => (

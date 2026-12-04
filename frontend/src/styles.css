@@ -498,6 +498,25 @@ select {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
+}
+.nav-toggle,
+.nav-scrim,
+.mobile-drawer {
+  display: none;
+}
+.burger {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  width: 18px;
+}
+.burger span {
+  display: block;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
 }
 .chat-body {
   flex: 1;
@@ -1282,34 +1301,181 @@ select {
   .tabs {
     order: 3;
     flex: 0 0 100%;
+    min-width: 0;
   }
-  .layout.with-sidebar {
-    flex-direction: column;
+  .tab {
+    padding: 7px 10px;
   }
-  .sidebar {
-    width: 100%;
-    border-right: 0;
-    border-bottom: 1px solid var(--border);
-    max-height: 220px;
+  .layout > .sidebar,
+  .desktop-rail,
+  .new-dialog,
+  .chat .page-title {
+    display: none;
+  }
+  .app {
+    height: 100dvh;
+    overflow: hidden;
+  }
+  .layout,
+  .content {
+    min-height: 0;
   }
   .content {
-    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    overflow: auto;
+    padding: 12px 16px 16px;
   }
   .chat {
+    flex: 1 1 auto;
     height: auto;
-    min-height: 70vh;
+    min-height: 0;
   }
-  .chat-body {
+  .chat-toolbar {
+    justify-content: flex-start;
+    margin-bottom: 8px;
+  }
+  .nav-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-s);
+    background: var(--surface);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .nav-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    border: 0;
+    padding: 0;
+    background: rgba(28, 27, 24, 0.4);
+    cursor: pointer;
+  }
+  .mobile-drawer:not([hidden]) {
+    display: flex;
     flex-direction: column;
+    gap: 16px;
+    position: fixed;
+    z-index: 40;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: min(420px, 92vw);
+    margin: 0;
+    padding: 16px 16px 28px;
+    overflow: auto;
+    background: var(--surface);
+    box-shadow: 8px 0 32px rgba(0, 0, 0, 0.16);
   }
-  .dialog-rail {
+  .mobile-drawer[hidden] {
+    display: none !important;
+  }
+  .drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .mobile-drawer .sidebar {
+    width: auto;
+    max-height: none;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: visible;
+  }
+  .mobile-drawer .dialog-rail {
+    width: auto;
+    max-height: none;
+    flex-direction: column;
+    overflow: visible;
+    padding: 0;
+  }
+  .mobile-drawer .dialog-item {
+    min-width: 0;
+  }
+  .section-head .row {
     width: 100%;
-    max-height: 180px;
-    flex-direction: row;
-    overflow-x: auto;
+    flex-direction: column;
+    align-items: stretch;
   }
-  .dialog-item {
-    min-width: 180px;
+  .section-head select,
+  .section-head .btn {
+    width: 100%;
+  }
+  .docs-table,
+  .docs-table tbody,
+  .docs-table tr,
+  .docs-table td {
+    display: block;
+  }
+  .docs-table {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    border: 0;
+    background: transparent;
+    overflow: visible;
+  }
+  .docs-table thead {
+    display: none;
+  }
+  .docs-table tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .docs-table tr {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+  }
+  .docs-table td {
+    border: 0;
+    padding: 0;
+    text-align: left;
+  }
+  .docs-table td + td {
+    margin-top: 8px;
+  }
+  .docs-table .doc-name {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  .docs-table td[data-label] {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .docs-table td[data-label] > * {
+    min-width: 0;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+  .docs-table td[data-label]::before {
+    content: attr(data-label);
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .docs-table td.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    white-space: normal;
+  }
+  .docs-table td.actions .btn,
+  .docs-table td.actions .btn + .btn {
+    margin-left: 0;
   }
   .bubble,
   .answer {

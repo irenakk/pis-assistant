@@ -66,7 +66,12 @@ export default function StudentApp({ session, onSignOut, notify }: Props) {
           {!course ? (
             <p className="muted pad">Загрузка…</p>
           ) : tab === 'chat' ? (
-            <Chat course={course} onAchievements={onAchievements} onCheckTopic={checkTopic} />
+            <Chat
+              course={course}
+              side={<Sidebar progress={progress} onTopic={checkTopic} />}
+              onAchievements={onAchievements}
+              onCheckTopic={checkTopic}
+            />
           ) : tab === 'quiz' ? (
             <Quiz course={course} topicId={quizTopic ?? course.topics[0]?.id} onTopic={setQuizTopic} onAchievements={onAchievements} />
           ) : tab === 'find-error' ? (

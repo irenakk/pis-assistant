@@ -215,7 +215,7 @@ function MaterialsPage({ course }: { course: Course | null }) {
           </div>
         </div>
         {message && <p className="error">{message}</p>}
-        <table className="table">
+        <table className="table docs-table">
           <thead>
             <tr>
               <th>Документ</th>
@@ -228,16 +228,18 @@ function MaterialsPage({ course }: { course: Course | null }) {
           <tbody>
             {docs.map((d) => (
               <tr key={d.id}>
-                <td>
+                <td className="doc-name">
                   {d.title} <span className="muted small">.{d.file_type}</span>
                 </td>
-                <td className="nowrap">{d.topic ?? <span className="muted small">по фрагментам</span>}</td>
-                <td>
+                <td data-label="Тема">{d.topic ?? <span className="muted small">по фрагментам</span>}</td>
+                <td data-label="Статус">
                   <span className={`status ${d.status}`} title={d.error ?? undefined}>
                     {STATUS[d.status]}
                   </span>
                 </td>
-                <td className="num">{d.status === 'indexed' ? d.chunks : '—'}</td>
+                <td className="num" data-label="Фрагменты">
+                  {d.status === 'indexed' ? d.chunks : '—'}
+                </td>
                 <td className="actions">
                   <button className="btn small" onClick={() => void action(d.id, 'reindex')}>
                     Переиндексировать
