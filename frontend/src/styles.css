@@ -1335,6 +1335,15 @@ select {
     justify-content: flex-start;
     margin-bottom: 8px;
   }
+  .welcome,
+  .welcome h2,
+  .welcome p,
+  .welcome .chip {
+    text-align: left;
+  }
+  .welcome .examples {
+    justify-content: flex-start;
+  }
   .nav-toggle {
     display: inline-flex;
     align-items: center;
