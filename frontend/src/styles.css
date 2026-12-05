@@ -695,6 +695,26 @@ select {
   background: var(--bad-soft);
   color: var(--bad);
 }
+.cite-tip {
+  position: fixed;
+  z-index: 50;
+  transform: translate(-50%, calc(-100% - 8px));
+  max-width: 280px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--text);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: left;
+  pointer-events: none;
+  box-shadow: var(--shadow);
+}
+.desktop-rail .new-dialog {
+  width: 100%;
+  margin-bottom: 10px;
+}
 .typing::after {
   content: '▍';
   animation: blink 1s steps(2) infinite;

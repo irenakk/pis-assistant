@@ -171,9 +171,6 @@ export default function Chat({ course, side, onAchievements, onCheckTopic }: Pro
           Меню
         </button>
         <h1 className="page-title">Диалог с помощником</h1>
-        <button type="button" className="btn ghost new-dialog" onClick={startNew} disabled={newDisabled}>
-          Новый диалог
-        </button>
       </div>
       {menu && (
         <button type="button" className="nav-scrim" aria-label="Закрыть меню" onClick={() => setMenu(false)} />
@@ -192,7 +189,12 @@ export default function Chat({ course, side, onAchievements, onCheckTopic }: Pro
         {dialogList()}
       </div>
       <div className="chat-body">
-        <div className="desktop-rail">{dialogList()}</div>
+        <div className="desktop-rail">
+          <button type="button" className="btn ghost new-dialog" onClick={startNew} disabled={newDisabled}>
+            Новый диалог
+          </button>
+          {dialogList()}
+        </div>
       <div className="messages">
         {!messages.length && (
           <div className="welcome">
