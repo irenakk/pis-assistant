@@ -1,5 +1,6 @@
 """Интеграционные тесты API: PostgreSQL + pgvector, обработчик индексации, имитатор модели."""
 import json
+from collections import Counter
 
 from .conftest import auth_headers, parse_sse
 
@@ -120,7 +121,11 @@ async def test_quiz_attempts_progress_and_achievements(client):
 async def test_find_error_task(client):
     h = await auth_headers(client, 'student_fe')
     tasks = (await client.get('/api/tasks', headers=h, params={'kind': 'find_error'})).json()
-    assert len(tasks) == 10 and all(t['image'].endswith('.svg') for t in tasks) and not any(t['solved'] for t in tasks)
+    assert len(tasks) == 21 and all(t['image'].endswith('.svg') for t in tasks) and not any(t['solved'] for t in tasks)
+    # по каждой из семи нотаций курса – не меньше двух заданий, в каждом ровно один ошибочный элемент
+    per_notation = Counter(t['notation'] for t in tasks)
+    assert set(per_notation) == {'IDEF0', 'DFD', 'IDEF3', 'BPMN', 'ER', 'IDEF1X', 'UML'}
+    assert min(per_notation.values()) >= 2
     img = await client.get(tasks[0]['image'])
     assert img.status_code == 200 and b'<svg' in img.content
     zones = [json.loads(o['text_or_area']) for o in tasks[0]['options']]

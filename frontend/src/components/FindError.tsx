@@ -3,17 +3,40 @@ import { api, stream } from '../api';
 import type { AttemptResult, Course, NewAchievement, Source, Task, Zone } from '../types';
 import AnswerText from './AnswerText';
 
+// разделы заданий – нотации курса в порядке их изучения
+const NOTATIONS = ['IDEF0', 'DFD', 'IDEF3', 'BPMN', 'ER', 'IDEF1X', 'UML'];
+
 // подсказки направляют внимание на правило нотации, не называя ошибочный элемент
 const HINTS: Record<string, string> = {
-  BPMN: 'Вспомните, какие потоки управления могут входить в события процесса и выходить из них.',
-  UML: 'Проверьте, где должны располагаться акторы относительно границы системы.',
-  ER: 'Вспомните, как в логической модели данных представляются связи «многие-ко-многим».',
-  IDEF0: 'Проверьте, с какой стороны блока входят управления и механизмы.',
-  DFD: 'Проверьте, между какими элементами диаграммы может проходить поток данных.',
+  'idef0_control_bottom.svg': 'Проверьте, с какой стороны блока входят управления и механизмы.',
+  'idef0_output_left.svg': 'Проверьте, с какой стороны блок выдает результат.',
+  'idef0_mechanism_out.svg': 'Проверьте направление каждой стрелки относительно блока.',
+  'dfd_store_to_store.svg': 'Проверьте, между какими элементами может проходить поток данных.',
+  'dfd_external_to_store.svg': 'Проверьте, с какими элементами может обмениваться данными хранилище.',
+  'dfd_black_hole.svg': 'Проверьте, есть ли у каждого процесса и входные, и выходные потоки.',
+  'idef3_junction_mismatch.svg': 'Сравните типы перекрестков, которые открывают и закрывают параллельные ветви.',
+  'idef3_junction_single.svg': 'Вспомните, в каких местах процесса ставят перекресток.',
+  'idef3_duplicate_number.svg': 'Проверьте номера единиц работы.',
+  'bpmn_end_event.svg': 'Вспомните, какие потоки могут выходить из конечного события.',
+  'bpmn_start_incoming.svg': 'Вспомните, может ли поток управления входить в стартовое событие.',
+  'bpmn_pools.svg': 'Вспомните, какие потоки могут пересекать границу пула.',
+  'er_many_to_many.svg': 'Вспомните, как в логической модели представляют связь «многие-ко-многим».',
+  'er_cardinality.svg': 'Сверьте, у какой сущности должна стоять «воронья лапка».',
+  'er_chen_relationship.svg': 'Вспомните, какими фигурами в нотации Чена изображают сущности, связи и атрибуты.',
+  'idef1x_dependent_entity.svg': 'Вспомните, как в IDEF1X отличают зависимую сущность от независимой.',
+  'idef1x_missing_fk.svg': 'Проверьте, перешел ли ключ родителя в сущность-потомка.',
+  'idef1x_relationship_line.svg': 'Сопоставьте вид линии связи и место внешнего ключа в потомке.',
+  'uml_actor_inside.svg': 'Проверьте, где располагаются акторы относительно границы системы.',
+  'uml_composition_end.svg': 'Вспомните, у какого класса рисуют ромб композиции.',
+  'uml_generalization.svg': 'Вспомните, у какого класса рисуют треугольник обобщения.',
 };
+
+const hintFor = (task: Task) =>
+  HINTS[(task.image ?? '').split('/').pop() ?? ''] ?? 'Сверьте элементы диаграммы с правилами нотации.';
 
 export default function FindError({ course, onAchievements }: { course: Course; onAchievements: (a: NewAchievement[]) => void }) {
   const [tasks, setTasks] = useState<Task[]>([]);
+  const [section, setSection] = useState('all');
   const [index, setIndex] = useState(0);
   const [shownId, setShownId] = useState<number | null>(null);
   const [review, setReview] = useState(false);
@@ -26,11 +49,12 @@ export default function FindError({ course, onAchievements }: { course: Course; 
     api<Task[]>('/api/tasks?kind=find_error').then(setTasks).catch(() => undefined);
   }, []);
 
-  const pending = tasks.filter((t) => !t.solved);
-  const list = review ? tasks : pending;
+  const scope = section === 'all' ? tasks : tasks.filter((t) => t.notation === section);
+  const pending = scope.filter((t) => !t.solved);
+  const list = review ? scope : pending;
   const pinned = shownId != null ? tasks.find((t) => t.id === shownId) : undefined;
   const task = result && pinned ? pinned : list[index];
-  const solvedCount = tasks.filter((t) => t.solved).length;
+  const solvedCount = scope.filter((t) => t.solved).length;
   const zones = task?.options.map((o) => ({ id: o.id, zone: JSON.parse(o.text_or_area) as Zone })) ?? [];
   const topic = course.topics.find((t) => t.id === task?.topic_id);
 
@@ -66,7 +90,7 @@ export default function FindError({ course, onAchievements }: { course: Course; 
     const pos = pending.findIndex((t) => t.id === task.id);
     resetAnswer();
     if (review) {
-      setIndex((i) => (i + 1) % tasks.length);
+      setIndex((i) => (i + 1) % scope.length);
       return;
     }
     if (correct) {
@@ -76,13 +100,35 @@ export default function FindError({ course, onAchievements }: { course: Course; 
     setIndex(pending.length ? (Math.max(pos, 0) + 1) % pending.length : 0);
   }
 
+  function pick(value: string) {
+    setSection(value);
+    setIndex(0);
+    setReview(false);
+    resetAnswer();
+  }
+
+  const sections = (
+    <div className="topic-chips" role="tablist" aria-label="Разделы по нотациям">
+      {[{ id: 'all', items: tasks }, ...NOTATIONS.map((n) => ({ id: n, items: tasks.filter((t) => t.notation === n) }))]
+        .filter((s) => s.items.length)
+        .map((s) => (
+          <button key={s.id} role="tab" aria-selected={section === s.id} className="chip" onClick={() => pick(s.id)}>
+            {s.id === 'all' ? 'Все' : s.id} · {s.items.filter((t) => t.solved).length}/{s.items.length}
+          </button>
+        ))}
+    </div>
+  );
+
   if (!tasks.length) return <p className="muted pad">Загрузка заданий…</p>;
   if (!task) {
     return (
       <section className="page" aria-label="Задание «Найди ошибку»">
         <h1 className="page-title">Найди ошибку</h1>
+        {sections}
         <div className="card result-card">
-          <h2>Решено {solvedCount} из {tasks.length}</h2>
+          <h2>
+            {section === 'all' ? 'Все разделы' : `Раздел ${section}`}: решено {solvedCount} из {scope.length}
+          </h2>
           <p className="muted">
             Прогресс сохранен. Решенные диаграммы больше не предлагаются, пока вы сами не откроете их для повторения.
           </p>
@@ -95,11 +141,13 @@ export default function FindError({ course, onAchievements }: { course: Course; 
   }
   return (
     <section className="page" aria-label="Задание «Найди ошибку»">
-      <h1 className="page-title">
-        Тема {topic?.number}. Нотация {task.notation} · решено {solvedCount} из {tasks.length}
-      </h1>
+      <h1 className="page-title">Найди ошибку</h1>
+      {sections}
+      <p className="topic-caption">
+        Тема {topic?.number} · нотация {task.notation} · решено {solvedCount} из {scope.length}
+      </p>
       <span className="bar progress-line">
-        <span style={{ width: `${(100 * solvedCount) / tasks.length}%` }} />
+        <span style={{ width: `${(100 * solvedCount) / scope.length}%` }} />
       </span>
       <div className="find-grid">
         <div className="card diagram-card">
@@ -127,7 +175,7 @@ export default function FindError({ course, onAchievements }: { course: Course; 
           {!result ? (
             <>
               <h2>Найдите элемент, нарушающий правила нотации</h2>
-              {hint ? <p className="hint-box">{HINTS[task.notation ?? ''] ?? 'Сверьте элементы диаграммы с правилами нотации.'}</p> : null}
+              {hint ? <p className="hint-box">{hintFor(task)}</p> : null}
               <button className="btn" onClick={() => setHint(true)} disabled={hint}>
                 Подсказка
               </button>
@@ -159,7 +207,7 @@ export default function FindError({ course, onAchievements }: { course: Course; 
                   Подсказка
                 </button>
               </div>
-              {hint && <p className="hint-box">{HINTS[task.notation ?? '']}</p>}
+              {hint && <p className="hint-box">{hintFor(task)}</p>}
               <button className="btn primary wide" onClick={next}>
                 {result.correct ? 'Дальше' : 'Другое задание'}
               </button>

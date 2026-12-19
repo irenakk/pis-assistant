@@ -46,7 +46,7 @@ export default function StudentApp({ session, onSignOut, notify }: Props) {
   };
 
   return (
-    <div className="app">
+    <div className={tab === 'chat' ? 'app app-fit' : 'app'}>
       <Header
         title="Помощник по курсу «ПИС»"
         login={session.login}

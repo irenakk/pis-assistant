@@ -811,6 +811,34 @@ select {
   gap: 12px;
   margin-bottom: 10px;
 }
+/* на компьютере диалог занимает ровно высоту окна: прокручиваются только сообщения и боковые панели */
+@media (min-width: 901px) {
+  .app-fit {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    padding-bottom: 0;
+  }
+  .app-fit .layout {
+    min-height: 0;
+  }
+  .app-fit .sidebar {
+    align-self: stretch;
+    max-height: none;
+    margin-bottom: 20px;
+  }
+  .app-fit .content {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding-bottom: 20px;
+  }
+  .app-fit .chat {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+  }
+}
 .nav-toggle,
 .nav-scrim,
 .mobile-drawer {
