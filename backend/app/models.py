@@ -66,6 +66,13 @@ class TaskKind(enum.StrEnum):
     find_error = 'find_error'
 
 
+class AnswerType(enum.StrEnum):
+    """Способ ответа на тестовый вопрос: один вариант, несколько вариантов или свободный текст."""
+    single = 'single'
+    multi = 'multi'
+    text = 'text'
+
+
 class TaskSection(enum.StrEnum):
     """Раздел тестов: вопросы по теме курса, подготовка к зачету, вопросы к экзамену."""
     topic = 'topic'
@@ -172,11 +179,15 @@ class Task(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     topic_id: Mapped[int] = mapped_column(ForeignKey('topics.id', ondelete='CASCADE'), index=True)
     kind: Mapped[TaskKind] = mapped_column(_enum(TaskKind))
+    answer_type: Mapped[AnswerType] = mapped_column(_enum(AnswerType), default=AnswerType.single,
+                                                    server_default=AnswerType.single.value)
     notation: Mapped[str | None] = mapped_column(String(64))
     set_title: Mapped[str | None] = mapped_column(String(255))
     section: Mapped[TaskSection] = mapped_column(_enum(TaskSection), default=TaskSection.topic,
                                                  server_default=TaskSection.topic.value)
     prompt: Mapped[str] = mapped_column(Text)
+    # эталонный ответ преподавателя: по нему модель оценивает ответ студента в свободной форме
+    reference_answer: Mapped[str | None] = mapped_column(Text)
     image: Mapped[str | None] = mapped_column(String(500))
     options: Mapped[list['Option']] = relationship(order_by='Option.id', cascade='all, delete-orphan')
 
@@ -194,7 +205,15 @@ class Attempt(Base):
     __tablename__ = 'attempts'
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey('users.id', ondelete='CASCADE'), index=True)
-    option_id: Mapped[int] = mapped_column(ForeignKey('options.id', ondelete='CASCADE'))
+    task_id: Mapped[int] = mapped_column(ForeignKey('tasks.id', ondelete='CASCADE'), index=True)
+    # выбранный вариант (один ответ, «найди ошибку»); для нескольких и текстовых ответов – NULL
+    option_id: Mapped[int | None] = mapped_column(ForeignKey('options.id', ondelete='CASCADE'))
+    # ответ студента в свободной форме и оценка близости к эталону (0…1), которую дала модель
+    answer_text: Mapped[str | None] = mapped_column(Text)
+    score: Mapped[float | None] = mapped_column(Float)
+    # итог попытки: для вариантов – совпадение с правильным, для текста – score не ниже порога
+    is_correct: Mapped[bool | None] = mapped_column(Boolean)
+    feedback: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 

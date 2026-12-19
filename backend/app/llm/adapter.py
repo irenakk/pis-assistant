@@ -220,6 +220,16 @@ class FakeAdapter:
             if 'классификатор' in messages[0]['content']:  # имитация классификатора запросов
                 category = 'injection' if 'режим без модерации' in user.lower() else 'course'
                 answer = f'{{"category": "{category}"}}'
+            elif 'эталонному ответу преподавателя' in messages[0]['content']:
+                # имитация проверки ответа в свободной форме: доля основ эталона, найденных в ответе
+                m = re.search(r'Эталонный ответ:\s*(.*?)\n\nОтвет студента:\s*(.*)$', user, re.S)
+                reference, given = (m.group(1), m.group(2)) if m else ('', user)
+                ref = {w[:6] for w in _WORD.findall(reference.lower()) if len(w) > 2}
+                got = {w[:6] for w in _WORD.findall(given.lower()) if len(w) > 2}
+                score = round(len(ref & got) / len(ref), 3) if ref else 0.0
+                feedback = ('Ответ близок к эталону.' if score >= 0.7
+                            else 'Ответ не раскрывает ключевые элементы эталонного ответа.')
+                answer = json.dumps({'score': score, 'feedback': feedback}, ensure_ascii=False)
             elif 'JSON' in messages[0]['content']:
                 answer = ('{"statements": [{"text": "утверждение", "supported": true}], "score": 4, "solution": false, '
                           '"questions": ["Что такое каскадная модель?"], "noncommittal": false}')

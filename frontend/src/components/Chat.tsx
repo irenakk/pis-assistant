@@ -1,4 +1,4 @@
-import { type FormEvent, type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from 'react';
+import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { api, stream } from '../api';
 import type { ChatMessage, Course, DialogSummary, NewAchievement } from '../types';
 import AnswerText from './AnswerText';
@@ -12,12 +12,11 @@ const EXAMPLES = [
 
 interface Props {
   course: Course;
-  side: ReactNode;
   onAchievements: (items: NewAchievement[]) => void;
   onCheckTopic: (topicId: number) => void;
 }
 
-export default function Chat({ course, side, onAchievements, onCheckTopic }: Props) {
+export default function Chat({ course, onAchievements, onCheckTopic }: Props) {
   const [dialogs, setDialogs] = useState<DialogSummary[]>([]);
   const [dialogId, setDialogId] = useState<number | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -185,7 +184,6 @@ export default function Chat({ course, side, onAchievements, onCheckTopic }: Pro
         <button type="button" className="btn wide" onClick={startNew} disabled={newDisabled}>
           Новый диалог
         </button>
-        <div onClick={(e) => (e.target as HTMLElement).closest('.topic') && setMenu(false)}>{side}</div>
         {dialogList()}
       </div>
       <div className="chat-body">

@@ -1,6 +1,6 @@
 import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { api, upload } from '../api';
-import type { BankTask, Course, DocumentRow, Session, TaskDraft, TaskSection, TeacherStats } from '../types';
+import type { AnswerType, BankTask, Course, DocumentRow, Session, TaskDraft, TaskSection, TeacherStats } from '../types';
 import Header, { useHashTab } from './Header';
 import WeeklyChart from './WeeklyChart';
 
@@ -271,13 +271,24 @@ const SECTION_LABEL: Record<TaskSection, string> = {
   exam: 'Вопросы к экзамену',
 };
 
+const TYPE_LABEL: Record<AnswerType, string> = {
+  single: 'Один правильный ответ',
+  multi: 'Несколько правильных ответов',
+  text: 'Ответ вводит студент (проверяет модель)',
+};
+
+const EMPTY_OPTIONS = () =>
+  [0, 1, 2, 3].map((i) => ({ text_or_area: '', is_correct: i === 0, explanation: '' }));
+
 const EMPTY = (filter: BankFilter): TaskDraft => ({
   topic_number: filter.topic,
   kind: 'quiz',
+  answer_type: 'single',
   section: filter.section,
   set_title: '',
   prompt: '',
-  options: [0, 1, 2, 3].map((i) => ({ text_or_area: '', is_correct: i === 0, explanation: '' })),
+  reference_answer: '',
+  options: EMPTY_OPTIONS(),
 });
 
 function TaskBank({ course }: { course: Course | null }) {
@@ -315,9 +326,11 @@ function TaskBank({ course }: { course: Course | null }) {
     setDraft({
       topic_number: t.topic_number,
       kind: 'quiz',
+      answer_type: t.answer_type,
       section: t.section,
       set_title: t.set_title ?? '',
       prompt: t.prompt,
+      reference_answer: t.reference_answer ?? '',
       options: t.options.map((o) => ({ ...o })),
     });
     setEditing(t.id);
@@ -329,8 +342,15 @@ function TaskBank({ course }: { course: Course | null }) {
     setBusy(true);
     setMessage(null);
     try {
-      const d = await api<TaskDraft>(`/api/admin/tasks/draft?topic_number=${draft.topic_number}`, { body: {} });
-      setDraft({ ...draft, prompt: d.prompt, options: d.options.map((o) => ({ explanation: '', is_correct: false, ...o })) });
+      const query = `topic_number=${draft.topic_number}&answer_type=${draft.answer_type}`;
+      const d = await api<TaskDraft>(`/api/admin/tasks/draft?${query}`, { body: {} });
+      const text = draft.answer_type === 'text';
+      setDraft({
+        ...draft,
+        prompt: d.prompt,
+        reference_answer: text ? (d.reference_answer ?? '') : '',
+        options: text ? [] : (d.options ?? []).map((o) => ({ explanation: '', is_correct: false, ...o })),
+      });
       setMessage({ ok: true, text: 'Черновик предложен моделью по материалам темы. Проверьте его перед сохранением.' });
     } catch (e) {
       setMessage({ ok: false, text: (e as Error).message });
@@ -364,14 +384,33 @@ function TaskBank({ course }: { course: Course | null }) {
     setDraft((d) => ({
       ...d,
       options: d.options.map((o, j) =>
-        j === i ? { ...o, ...patch } : patch.is_correct ? { ...o, is_correct: false } : o,
+        j === i
+          ? { ...o, ...patch }
+          : d.answer_type === 'single' && patch.is_correct
+            ? { ...o, is_correct: false }
+            : o,
       ),
     }));
+
+  function changeType(value: AnswerType) {
+    setDraft((d) => ({
+      ...d,
+      answer_type: value,
+      options: value === 'text' ? [] : d.options.length ? d.options : EMPTY_OPTIONS(),
+      reference_answer: value === 'text' ? d.reference_answer : '',
+    }));
+  }
+
+  function changeSection(value: TaskSection) {
+    setDraft((d) => ({ ...d, section: value, set_title: '' }));
+  }
 
   const removeOption = (i: number) =>
     setDraft((d) => {
       const options = d.options.filter((_, j) => j !== i);
-      if (!options.some((o) => o.is_correct) && options.length) options[0] = { ...options[0], is_correct: true };
+      if (d.answer_type === 'single' && options.length && !options.some((o) => o.is_correct)) {
+        options[0] = { ...options[0], is_correct: true };
+      }
       return { ...d, options };
     });
 
@@ -416,10 +455,7 @@ function TaskBank({ course }: { course: Course | null }) {
           <div className="bank-fields">
             <label>
               Раздел
-              <select
-                value={draft.section}
-                onChange={(e) => setDraft({ ...draft, section: e.target.value as TaskSection, set_title: '' })}
-              >
+              <select value={draft.section} onChange={(e) => changeSection(e.target.value as TaskSection)}>
                 {(Object.keys(SECTION_LABEL) as TaskSection[]).map((s) => (
                   <option key={s} value={s}>
                     {SECTION_LABEL[s]}
@@ -456,49 +492,84 @@ function TaskBank({ course }: { course: Course | null }) {
             Вопрос
             <textarea value={draft.prompt} onChange={(e) => setDraft({ ...draft, prompt: e.target.value })} rows={2} required />
           </label>
-          <fieldset className="options-edit">
-            <legend>Варианты ответа (отметьте правильный)</legend>
-            {draft.options.map((o, i) => (
-              <div key={o.id ?? `new-${i}`} className="option-edit with-remove">
-                <input
-                  type="radio"
-                  name="correct"
-                  checked={!!o.is_correct}
-                  onChange={() => setOption(i, { is_correct: true })}
-                  aria-label={`Вариант ${i + 1} правильный`}
-                />
-                <input
-                  value={o.text_or_area}
-                  onChange={(e) => setOption(i, { text_or_area: e.target.value })}
-                  placeholder={`Вариант ${i + 1}`}
-                  required
-                />
-                <input
-                  value={o.explanation ?? ''}
-                  onChange={(e) => setOption(i, { explanation: e.target.value })}
-                  placeholder="Пояснение к варианту"
-                />
+          <label>
+            Способ ответа
+            <select value={draft.answer_type} onChange={(e) => changeType(e.target.value as AnswerType)}>
+              {(Object.keys(TYPE_LABEL) as AnswerType[]).map((t) => (
+                <option key={t} value={t}>
+                  {TYPE_LABEL[t]}
+                </option>
+              ))}
+            </select>
+          </label>
+          {draft.answer_type === 'text' ? (
+            <label>
+              Эталонный ответ преподавателя
+              <textarea
+                value={draft.reference_answer}
+                onChange={(e) => setDraft({ ...draft, reference_answer: e.target.value })}
+                rows={3}
+                placeholder="Сформулируйте ответ, с которым модель будет сравнивать ответ студента по смыслу"
+                required
+              />
+              <span className="hint">
+                Модель оценит смысловую близость ответа студента к этому эталону и покажет процент совпадения.
+              </span>
+            </label>
+          ) : (
+            <fieldset className="options-edit">
+              <legend>
+                Варианты ответа ({draft.answer_type === 'multi' ? 'отметьте все правильные' : 'отметьте правильный'})
+              </legend>
+              {draft.options.map((o, i) => (
+                <div key={o.id ?? `new-${i}`} className="option-edit with-remove">
+                  <input
+                    type={draft.answer_type === 'multi' ? 'checkbox' : 'radio'}
+                    name="correct"
+                    checked={!!o.is_correct}
+                    onChange={(e) =>
+                      setOption(i, { is_correct: draft.answer_type === 'multi' ? e.target.checked : true })
+                    }
+                    aria-label={`Вариант ${i + 1} правильный`}
+                  />
+                  <input
+                    value={o.text_or_area}
+                    onChange={(e) => setOption(i, { text_or_area: e.target.value })}
+                    placeholder={`Вариант ${i + 1}`}
+                    required
+                  />
+                  <input
+                    value={o.explanation ?? ''}
+                    onChange={(e) => setOption(i, { explanation: e.target.value })}
+                    placeholder="Пояснение к варианту"
+                  />
+                  <button
+                    type="button"
+                    className="btn ghost small"
+                    onClick={() => removeOption(i)}
+                    disabled={draft.options.length <= 2}
+                    aria-label={`Удалить вариант ${i + 1}`}
+                  >
+                    ✕
+                  </button>
+                </div>
+              ))}
+              {draft.options.length < 8 && (
                 <button
                   type="button"
-                  className="btn ghost small"
-                  onClick={() => removeOption(i)}
-                  disabled={draft.options.length <= 2}
-                  aria-label={`Удалить вариант ${i + 1}`}
+                  className="link add-option"
+                  onClick={() =>
+                    setDraft({
+                      ...draft,
+                      options: [...draft.options, { text_or_area: '', is_correct: false, explanation: '' }],
+                    })
+                  }
                 >
-                  ✕
+                  + Добавить вариант
                 </button>
-              </div>
-            ))}
-            {draft.options.length < 8 && (
-              <button
-                type="button"
-                className="link add-option"
-                onClick={() => setDraft({ ...draft, options: [...draft.options, { text_or_area: '', is_correct: false, explanation: '' }] })}
-              >
-                + Добавить вариант
-              </button>
-            )}
-          </fieldset>
+              )}
+            </fieldset>
+          )}
           {message && <p className={message.ok ? 'success' : 'error'}>{message.text}</p>}
           <div className="row">
             <button className="btn primary">{editing === 'new' ? 'Добавить вопрос' : 'Сохранить изменения'}</button>
@@ -526,13 +597,15 @@ function TaskBank({ course }: { course: Course | null }) {
             </h2>
             <ol className="bank-list">
               {s.items.map((t) => {
-                const right = t.options.find((o) => o.is_correct);
+                const right = t.options.filter((o) => o.is_correct).map((o) => o.text_or_area);
                 return (
                   <li key={t.id} className={`card bank-item${editing === t.id ? ' editing' : ''}`}>
                     <div className="bank-text">
                       <p className="bank-prompt">{t.prompt}</p>
                       <p className="muted small">
-                        Верный ответ: {right?.text_or_area ?? '—'}
+                        {TYPE_LABEL[t.answer_type]}
+                        {t.answer_type === 'text' && t.reference_answer ? `: ${t.reference_answer}` : ''}
+                        {t.answer_type !== 'text' && ` · верно: ${right.join('; ') || '—'}`}
                         {filter.section !== 'topic' && ` · тема ${t.topic_number}`}
                         {t.attempts > 0 && ` · попыток: ${t.attempts}`}
                       </p>

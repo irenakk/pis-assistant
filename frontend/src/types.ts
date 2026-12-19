@@ -77,12 +77,15 @@ export interface TaskOption {
   text_or_area: string;
 }
 
+export type AnswerType = 'single' | 'multi' | 'text';
+
 export type TaskSection = 'topic' | 'credit' | 'exam';
 
 export interface Task {
   id: number;
   topic_id: number;
   kind: 'quiz' | 'find_error';
+  answer_type: AnswerType;
   notation: string | null;
   section: TaskSection;
   set_title: string | null;
@@ -101,7 +104,11 @@ export interface DialogSummary {
 export interface AttemptResult {
   correct: boolean;
   correct_option_id: number | null;
+  correct_option_ids?: number[];
   explanation: string;
+  score?: number | null;
+  feedback?: string | null;
+  reference_answer?: string | null;
   achievements: NewAchievement[];
 }
 
@@ -151,9 +158,11 @@ export interface TeacherStats {
 export interface TaskDraft {
   topic_number: number;
   kind: 'quiz';
+  answer_type: AnswerType;
   section: TaskSection;
   set_title: string;
   prompt: string;
+  reference_answer: string;
   options: { id?: number; text_or_area: string; is_correct?: boolean; explanation?: string }[];
 }
 
@@ -162,8 +171,10 @@ export interface BankTask {
   id: number;
   topic_number: number;
   section: TaskSection;
+  answer_type: AnswerType;
   set_title: string | null;
   prompt: string;
+  reference_answer: string | null;
   attempts: number;
   options: { id: number; text_or_area: string; is_correct: boolean; explanation: string }[];
 }

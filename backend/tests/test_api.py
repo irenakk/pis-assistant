@@ -136,8 +136,10 @@ async def test_find_error_task(client):
     groups: dict[tuple, int] = {}
     for t in quizzes:
         assert t['set_title']
-        groups[(t['topic_id'], t['set_title'])] = groups.get((t['topic_id'], t['set_title']), 0) + 1
-    assert groups and all(n == 5 for n in groups.values())
+        groups[(t['section'], t['topic_id'], t['set_title'])] = groups.get(
+            (t['section'], t['topic_id'], t['set_title']), 0) + 1
+    assert groups
+    assert all(n == (7 if section == 'topic' else 8) for (section, _, _), n in groups.items())
 
 
 async def test_explain_streams(client, indexed_corpus):
@@ -161,6 +163,10 @@ async def test_teacher_stats_and_task_bank(client, teacher_headers, indexed_corp
     assert (await client.post('/api/admin/tasks', headers=teacher_headers, json=body)).status_code == 400
     draft = await client.post('/api/admin/tasks/draft', headers=teacher_headers, params={'topic_number': 1})
     assert draft.status_code == 200 and draft.json()['topic_number'] == 1
+    assert draft.json()['answer_type'] == 'single'
+    draft = await client.post('/api/admin/tasks/draft', headers=teacher_headers,
+                              params={'topic_number': 1, 'answer_type': 'text'})
+    assert draft.status_code == 200 and draft.json()['answer_type'] == 'text'
 
 
 async def test_reindex_and_delete_document(client, teacher_headers, indexed_corpus):
@@ -261,8 +267,10 @@ async def test_quiz_sections_for_students(client):
     for section in ('topic', 'credit', 'exam'):
         tasks = (await client.get('/api/tasks', headers=h, params={'kind': 'quiz', 'section': section})).json()
         assert all(t['section'] == section for t in tasks)
+        if section != 'topic':
+            assert all(t['answer_type'] == 'text' and not t['options'] for t in tasks)
         counts[section] = len(tasks)
-    assert counts['credit'] == 40 and counts['exam'] == 25 and counts['topic'] >= 80
+    assert counts['credit'] == 64 and counts['exam'] == 40 and counts['topic'] >= 112
 
 
 async def test_teacher_edits_quiz_bank_and_reseed_keeps_changes(client, teacher_headers):
@@ -273,26 +281,39 @@ async def test_teacher_edits_quiz_bank_and_reseed_keeps_changes(client, teacher_
     from app.seed import seed
 
     bank = (await client.get('/api/admin/tasks', headers=teacher_headers)).json()
-    assert len(bank) >= 145 and all(sum(o['is_correct'] for o in t['options']) == 1 for t in bank)
-    body = {'topic_number': 8, 'section': 'exam', 'set_title': '', 'prompt': 'Что входит в рабочую документацию?',
-            'options': [{'text_or_area': 'Эксплуатационные документы', 'is_correct': True, 'explanation': 'ГОСТ 34'},
-                        {'text_or_area': 'Только реклама'}]}
+    assert len(bank) >= 216
+    for t in bank:
+        right = sum(o['is_correct'] for o in t['options'])
+        if t['answer_type'] == 'single':
+            assert right == 1
+        elif t['answer_type'] == 'multi':
+            assert right >= 2
+        else:
+            assert right == 0 and t['reference_answer']
+    body = {'topic_number': 8, 'section': 'exam', 'set_title': '', 'answer_type': 'text',
+            'prompt': 'Что входит в рабочую документацию?',
+            'reference_answer': 'Эксплуатационные документы по ГОСТ 34', 'options': []}
     task_id = (await client.post('/api/admin/tasks', headers=teacher_headers, json=body)).json()['id']
     created = next(t for t in (await client.get('/api/admin/tasks', headers=teacher_headers)).json() if t['id'] == task_id)
     assert created['section'] == 'exam' and created['set_title'] == 'Экзамен. Дополнительные вопросы'
+    assert created['answer_type'] == 'text' and created['reference_answer'] and not created['options']
 
-    first, second = created['options']
+    single_exam = {'topic_number': 8, 'section': 'exam', 'prompt': 'Вопрос с вариантами?',
+                   'options': [{'text_or_area': 'Да', 'is_correct': True}, {'text_or_area': 'Нет'}]}
+    single_resp = await client.post('/api/admin/tasks', headers=teacher_headers, json=single_exam)
+    assert single_resp.status_code == 200  # преподаватель может добавить вопрос с вариантами и на экзамен
+    assert (await client.delete(f"/api/admin/tasks/{single_resp.json()['id']}",
+                                headers=teacher_headers)).status_code == 200
+
     body = {'topic_number': 7, 'section': 'exam', 'set_title': 'Экзамен. Документация',
-            'prompt': 'Что входит в состав рабочей документации?',
-            'options': [{'id': first['id'], 'text_or_area': 'Эксплуатационные документы', 'is_correct': False},
-                        {'text_or_area': 'Программа и методика испытаний', 'is_correct': True}]}
+            'answer_type': 'text', 'prompt': 'Что входит в состав рабочей документации?',
+            'reference_answer': 'Программа и методика испытаний', 'options': []}
     assert (await client.put(f'/api/admin/tasks/{task_id}', headers=teacher_headers, json=body)).status_code == 200
-    body['options'][1]['is_correct'] = False
+    body['reference_answer'] = ''
     assert (await client.put(f'/api/admin/tasks/{task_id}', headers=teacher_headers, json=body)).status_code == 400
     edited = next(t for t in (await client.get('/api/admin/tasks', headers=teacher_headers)).json() if t['id'] == task_id)
     assert edited['topic_number'] == 7 and edited['prompt'].startswith('Что входит в состав')
-    ids = [o['id'] for o in edited['options']]
-    assert ids[0] == first['id'] and second['id'] not in ids
+    assert edited['reference_answer'] == 'Программа и методика испытаний' and not edited['options']
 
     async with db.sessionmaker()() as session:  # повторный запуск не возвращает начальный банк поверх правок
         count = select(func.count()).select_from(Task).where(Task.kind == TaskKind.quiz)
@@ -304,3 +325,59 @@ async def test_teacher_edits_quiz_bank_and_reseed_keeps_changes(client, teacher_
     assert (await client.delete(f'/api/admin/tasks/{task_id}', headers=teacher_headers)).status_code == 404
     h = await auth_headers(client, 'student_after_delete')
     assert all(t['id'] != task_id for t in (await client.get('/api/tasks', headers=h, params={'kind': 'quiz'})).json())
+
+
+async def test_multi_select_and_text_answer_graded_by_model(client, teacher_headers):
+    h = await auth_headers(client, 'student_answers')
+    bank = (await client.get('/api/admin/tasks', headers=teacher_headers)).json()
+    tasks = (await client.get('/api/tasks', headers=h, params={'kind': 'quiz'})).json()
+
+    multi_task = next(t for t in bank if t['answer_type'] == 'multi')
+    right_ids = [o['id'] for o in multi_task['options'] if o['is_correct']]
+    full = (await client.post(f"/api/tasks/{multi_task['id']}/attempt-multi", headers=h,
+                              json={'option_ids': right_ids})).json()
+    assert full['correct'] is True and set(full['correct_option_ids']) == set(right_ids)
+    partial = (await client.post(f"/api/tasks/{multi_task['id']}/attempt-multi", headers=h,
+                                 json={'option_ids': right_ids[:1]})).json()
+    assert partial['correct'] is False and partial['explanation']
+
+    text_task = next(t for t in bank if t['answer_type'] == 'text')
+    exact = (await client.post(f"/api/tasks/{text_task['id']}/attempt-text", headers=h,
+                               json={'answer_text': text_task['reference_answer']})).json()
+    assert exact['correct'] is True and exact['score'] >= 0.7 and exact['feedback']
+    assert exact['reference_answer'] == text_task['reference_answer']
+    wrong = (await client.post(f"/api/tasks/{text_task['id']}/attempt-text", headers=h,
+                               json={'answer_text': 'совершенно посторонний текст'})).json()
+    assert wrong['correct'] is False and wrong['score'] < 0.7
+
+    progress = (await client.get('/api/progress', headers=h)).json()
+    assert progress['percent'] > 0
+    one = next(t for t in tasks if t['id'] == multi_task['id'])
+    assert one['answer_type'] == 'multi'
+
+
+async def test_teacher_creates_multi_and_text_questions(client, teacher_headers):
+    base = {'topic_number': 1, 'section': 'topic', 'set_title': 'Тест новых типов', 'prompt': 'Новый вопрос?'}
+    multi = {**base, 'answer_type': 'multi', 'options': [
+        {'text_or_area': 'Верный 1', 'is_correct': True}, {'text_or_area': 'Верный 2', 'is_correct': True},
+        {'text_or_area': 'Неверный', 'is_correct': False}]}
+    assert (await client.post('/api/admin/tasks', headers=teacher_headers, json=multi)).status_code == 200
+    multi['options'][1]['is_correct'] = False
+    assert (await client.post('/api/admin/tasks', headers=teacher_headers, json=multi)).status_code == 400
+    exam_multi = {**multi, 'section': 'exam', 'options': [
+        {'text_or_area': 'Верный 1', 'is_correct': True}, {'text_or_area': 'Верный 2', 'is_correct': True},
+        {'text_or_area': 'Неверный', 'is_correct': False}]}
+    exam_resp = await client.post('/api/admin/tasks', headers=teacher_headers, json=exam_multi)
+    assert exam_resp.status_code == 200
+    assert (await client.delete(f"/api/admin/tasks/{exam_resp.json()['id']}",
+                                headers=teacher_headers)).status_code == 200
+
+    text = {**base, 'answer_type': 'text', 'reference_answer': 'Эталонный ответ преподавателя', 'options': []}
+    created = await client.post('/api/admin/tasks', headers=teacher_headers, json=text)
+    assert created.status_code == 200
+    text['reference_answer'] = ''
+    assert (await client.post('/api/admin/tasks', headers=teacher_headers, json=text)).status_code == 400
+
+    bank = (await client.get('/api/admin/tasks', headers=teacher_headers)).json()
+    saved = next(t for t in bank if t['id'] == created.json()['id'])
+    assert saved['answer_type'] == 'text' and saved['reference_answer'] and saved['options'] == []

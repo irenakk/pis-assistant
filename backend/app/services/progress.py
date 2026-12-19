@@ -14,7 +14,6 @@ from ..models import (
     Dialog,
     Message,
     MessageKind,
-    Option,
     Task,
     TaskKind,
     Topic,
@@ -58,8 +57,8 @@ def max_correct_run(results: list[bool]) -> int:
 
 
 async def topic_progress(session: AsyncSession, user_id: int, course_id: int) -> list[dict]:
-    solved = (select(Option.task_id).join(Attempt, Attempt.option_id == Option.id)
-              .where(Attempt.user_id == user_id, Option.is_correct.is_(True)).distinct().subquery())
+    solved = (select(Attempt.task_id).where(Attempt.user_id == user_id, Attempt.is_correct.is_(True))
+              .distinct().subquery())
     rows = (await session.execute(
         select(Topic.id, Topic.number, Topic.title, func.count(distinct(Task.id)), func.count(distinct(solved.c.task_id)))
         .outerjoin(Task, Task.topic_id == Topic.id).outerjoin(solved, solved.c.task_id == Task.id)
@@ -85,16 +84,15 @@ async def evaluate(session: AsyncSession, user_id: int, course_id: int) -> list[
         Dialog.user_id == user_id, Message.kind == MessageKind.question))).scalar_one()
     rated = (await session.execute(select(func.count()).select_from(Message).join(Dialog).where(
         Dialog.user_id == user_id, Message.rating.is_not(None)))).scalar_one()
-    results = [ok for (ok,) in (await session.execute(
-        select(Option.is_correct).join(Attempt, Attempt.option_id == Option.id)
-        .where(Attempt.user_id == user_id).order_by(Attempt.id))).all()]
+    results = [bool(ok) for (ok,) in (await session.execute(
+        select(Attempt.is_correct).where(Attempt.user_id == user_id).order_by(Attempt.id))).all()]
     progress = await topic_progress(session, user_id, course_id)
     done_topics = sum(1 for p in progress if p['tasks'] and p['solved'] == p['tasks'])
     fe_total = (await session.execute(select(func.count()).select_from(Task).where(
         Task.kind == TaskKind.find_error))).scalar_one()
-    fe_solved = (await session.execute(select(func.count(distinct(Option.task_id))).join(
-        Attempt, Attempt.option_id == Option.id).join(Task, Task.id == Option.task_id).where(
-        Attempt.user_id == user_id, Option.is_correct.is_(True), Task.kind == TaskKind.find_error))).scalar_one()
+    fe_solved = (await session.execute(select(func.count(distinct(Attempt.task_id))).join(
+        Task, Task.id == Attempt.task_id).where(
+        Attempt.user_id == user_id, Attempt.is_correct.is_(True), Task.kind == TaskKind.find_error))).scalar_one()
     topics_asked = (await session.execute(select(func.count(distinct(Chunk.topic_id))).select_from(AnswerSource)
                                           .join(Chunk, Chunk.id == AnswerSource.chunk_id)
                                           .join(Message, Message.id == AnswerSource.message_id)

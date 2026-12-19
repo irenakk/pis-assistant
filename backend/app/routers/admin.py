@@ -13,7 +13,20 @@ from ..db import get_session
 from ..deps import teacher
 from ..indexing.extract import EXTRACTORS
 from ..llm.adapter import get_adapter
-from ..models import Attempt, Chunk, Course, DocStatus, Document, Option, Task, TaskKind, TaskSection, Topic, User
+from ..models import (
+    AnswerType,
+    Attempt,
+    Chunk,
+    Course,
+    DocStatus,
+    Document,
+    Option,
+    Task,
+    TaskKind,
+    TaskSection,
+    Topic,
+    User,
+)
 from ..services.stats import quality_report, teacher_stats
 
 router = APIRouter(prefix='/api/admin', tags=['admin'])
@@ -101,12 +114,14 @@ class OptionIn(BaseModel):
 class TaskIn(BaseModel):
     topic_number: int
     kind: TaskKind = TaskKind.quiz
+    answer_type: AnswerType = AnswerType.single
     section: TaskSection = TaskSection.topic
     notation: str | None = None
     set_title: str | None = None
     prompt: str = Field(min_length=5)
+    reference_answer: str | None = None
     image: str | None = None
-    options: list[OptionIn] = Field(min_length=2, max_length=8)
+    options: list[OptionIn] = Field(default_factory=list, max_length=8)
 
 
 DEFAULT_SET = {TaskSection.topic: 'Дополнительный тест', TaskSection.credit: 'Зачет. Дополнительные вопросы',
@@ -121,33 +136,51 @@ async def _topic_id(session: AsyncSession, number: int) -> int:
     return topic_id
 
 
-def _check_options(data: TaskIn) -> None:
-    if sum(o.is_correct for o in data.options) != 1:
+def _check_task(data: TaskIn) -> None:
+    """Правила для трех способов ответа: один вариант, несколько вариантов, свободный текст."""
+    options = [o for o in data.options if o.text_or_area.strip()]
+    if data.answer_type == AnswerType.text:
+        if len((data.reference_answer or '').strip()) < 5:
+            raise HTTPException(400, 'Для вопроса с вводом ответа укажите эталонный ответ преподавателя')
+        return
+    if len(options) < 2:
+        raise HTTPException(400, 'Нужно не менее двух вариантов ответа')
+    right = sum(o.is_correct for o in options)
+    if data.answer_type == AnswerType.single and right != 1:
         raise HTTPException(400, 'Должен быть ровно один правильный вариант')
+    if data.answer_type == AnswerType.multi:
+        if right < 2:
+            raise HTTPException(400, 'Отметьте не менее двух правильных вариантов')
+        if right == len(options):
+            raise HTTPException(400, 'Оставьте хотя бы один неверный вариант')
 
 
 @router.get('/tasks')
 async def list_bank(_: User = Depends(teacher), session: AsyncSession = Depends(get_session)):
     """Банк тестовых вопросов для редактирования: с правильными вариантами, пояснениями и числом попыток."""
     attempts = dict((await session.execute(
-        select(Option.task_id, func.count(Attempt.id)).join(Attempt, Attempt.option_id == Option.id)
-        .group_by(Option.task_id))).all())
+        select(Attempt.task_id, func.count(Attempt.id)).group_by(Attempt.task_id))).all())
     rows = (await session.execute(
         select(Task, Topic.number).join(Topic, Topic.id == Task.topic_id).options(selectinload(Task.options))
         .where(Task.kind == TaskKind.quiz).order_by(Task.section, Topic.number, Task.id))).all()
     return [{'id': t.id, 'topic_number': number, 'section': t.section.value, 'set_title': t.set_title,
-             'prompt': t.prompt, 'attempts': attempts.get(t.id, 0),
+             'answer_type': t.answer_type.value, 'prompt': t.prompt, 'reference_answer': t.reference_answer,
+             'attempts': attempts.get(t.id, 0),
              'options': [{'id': o.id, 'text_or_area': o.text_or_area, 'is_correct': o.is_correct,
                           'explanation': o.explanation} for o in t.options]} for t, number in rows]
 
 
 @router.post('/tasks')
 async def create_task(data: TaskIn, _: User = Depends(teacher), session: AsyncSession = Depends(get_session)):
-    _check_options(data)
+    _check_task(data)
+    options = [] if data.answer_type == AnswerType.text else [
+        Option(**o.model_dump(exclude={'id'})) for o in data.options if o.text_or_area.strip()]
     task = Task(topic_id=await _topic_id(session, data.topic_number), kind=data.kind, section=data.section,
+                answer_type=data.answer_type,
+                reference_answer=((data.reference_answer or '').strip() or None
+                                  if data.answer_type == AnswerType.text else None),
                 notation=data.notation, set_title=(data.set_title or '').strip() or DEFAULT_SET[data.section],
-                prompt=data.prompt, image=data.image,
-                options=[Option(**o.model_dump(exclude={'id'})) for o in data.options])
+                prompt=data.prompt, image=data.image, options=options)
     session.add(task)
     await session.commit()
     return {'id': task.id}
@@ -157,23 +190,30 @@ async def create_task(data: TaskIn, _: User = Depends(teacher), session: AsyncSe
 async def update_task(task_id: int, data: TaskIn, _: User = Depends(teacher),
                       session: AsyncSession = Depends(get_session)):
     """Изменение вопроса: варианты с id обновляются, без id – добавляются, отсутствующие – удаляются."""
-    _check_options(data)
+    _check_task(data)
     task = (await session.execute(select(Task).options(selectinload(Task.options))
                                   .where(Task.id == task_id, Task.kind == TaskKind.quiz))).scalar_one_or_none()
     if task is None:
         raise HTTPException(404, 'Вопрос не найден')
     task.topic_id = await _topic_id(session, data.topic_number)
     task.section = data.section
+    task.answer_type = data.answer_type
+    task.reference_answer = ((data.reference_answer or '').strip() or None
+                             if data.answer_type == AnswerType.text else None)
     task.set_title = (data.set_title or '').strip() or DEFAULT_SET[data.section]
     task.prompt = data.prompt
     by_id = {o.id: o for o in task.options}
     options = []
-    for item in data.options:
-        option = by_id.get(item.id) if item.id else None
-        if option is None:
-            option = Option()
-        option.text_or_area, option.is_correct, option.explanation = item.text_or_area, item.is_correct, item.explanation
-        options.append(option)
+    if data.answer_type != AnswerType.text:
+        for item in data.options:
+            if not item.text_or_area.strip():
+                continue
+            option = by_id.get(item.id) if item.id else None
+            if option is None:
+                option = Option()
+            option.text_or_area, option.is_correct, option.explanation = (
+                item.text_or_area, item.is_correct, item.explanation)
+            options.append(option)
     task.options = options  # варианты, которых нет в запросе, удаляются вместе с попытками
     await session.commit()
     return {'id': task.id}
@@ -190,17 +230,26 @@ async def delete_task(task_id: int, _: User = Depends(teacher), session: AsyncSe
     return {'ok': True}
 
 
+_OPTIONS_JSON = '{"prompt": "...", "options": [{"text_or_area": "...", "is_correct": true, "explanation": "..."}]}'
+DRAFT_FORMAT = {
+    AnswerType.single: ('с четырьмя вариантами ответа, из которых ровно один верный', _OPTIONS_JSON),
+    AnswerType.multi: ('с пятью вариантами ответа, из которых верны два или три', _OPTIONS_JSON),
+    AnswerType.text: ('с ответом в свободной форме и эталонным ответом преподавателя из одного-двух предложений',
+                      '{"prompt": "...", "reference_answer": "..."}'),
+}
+
+
 @router.post('/tasks/draft')
-async def draft_task(topic_number: int, _: User = Depends(teacher), session: AsyncSession = Depends(get_session)):
+async def draft_task(topic_number: int, answer_type: AnswerType = AnswerType.single, _: User = Depends(teacher),
+                     session: AsyncSession = Depends(get_session)):
     """Черновик тестового вопроса по фрагментам темы; преподаватель проверяет его перед сохранением (ФТ-10)."""
     rows = (await session.execute(select(Chunk.text).join(Topic, Topic.id == Chunk.topic_id)
                                   .where(Topic.number == topic_number).order_by(func.random()).limit(3))).scalars()
     context = '\n\n'.join(rows)
     if not context:
         raise HTTPException(400, 'Для темы нет проиндексированных материалов')
-    prompt = ('Составь один тестовый вопрос с четырьмя вариантами ответа строго по тексту ниже. Ровно один вариант '
-              'верный. Верни только JSON: {"prompt": "...", "options": [{"text_or_area": "...", "is_correct": true, '
-              '"explanation": "..."}]}\n\n' + context)
+    task, fmt = DRAFT_FORMAT[answer_type]
+    prompt = f'Составь один тестовый вопрос {task} строго по тексту ниже. Верни только JSON: {fmt}\n\n{context}'
     data = await get_adapter().complete_json([{'role': 'system', 'content': 'Ты составляешь тесты. Ответ – JSON.'},
                                               {'role': 'user', 'content': prompt}])
-    return {'topic_number': topic_number, 'kind': 'quiz', **data}
+    return {'topic_number': topic_number, 'kind': 'quiz', **data, 'answer_type': answer_type.value}

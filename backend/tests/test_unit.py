@@ -228,12 +228,39 @@ def test_guard_levels_combine():
 
 
 def test_initial_quiz_bank_file():
-    """Начальный банк: наборы по пять вопросов, один правильный вариант, без повторов формулировок."""
+    """Начальный банк: единый вариант у single, несколько верных у multi, эталон у text."""
     from collections import Counter
     bank = load_quiz_bank()
     sets = Counter((q['section'], q['topic'], q['set_title']) for q in bank)
-    assert len(bank) == 145 and all(n == 5 for n in sets.values())
+    assert len(bank) == 216
+    assert all(n == (7 if section == 'topic' else 8) for (section, _, _), n in sets.items())
     assert len({q['prompt'] for q in bank}) == len(bank)
-    assert all(sum(o['correct'] for o in q['options']) == 1 for q in bank)
+    for q in bank:
+        kind = q.get('answer_type', 'single')
+        if q['section'] in ('credit', 'exam'):
+            assert kind == 'text' and q['reference_answer'] and not q['options']
+        elif kind == 'text':
+            assert q['reference_answer'] and not q['options']
+        else:
+            right = sum(o['correct'] for o in q['options'])
+            assert right == 1 if kind == 'single' else right >= 2
     assert {q['section'] for q in bank} == {'topic', 'credit', 'exam'}
     assert all(q['set_title'].startswith({'credit': 'Зачет', 'exam': 'Экзамен'}.get(q['section'], 'Тест')) for q in bank)
+
+
+async def test_text_answer_fallback_uses_lexical_threshold(monkeypatch):
+    """Без модели ответ оценивается лексически со своим порогом: верный засчитывается, неверный – нет."""
+    from app.services import grading
+
+    class Down:
+        async def complete_json(self, *args, **kwargs):
+            raise RuntimeError('platform unavailable')
+
+    monkeypatch.setattr(grading, 'get_adapter', lambda: Down())
+    reference = 'Пулы показывают участников процесса, дорожки – исполнителей внутри участника.'
+    _, _, ok = await grading.grade_text_answer('Чем пул отличается от дорожки?', reference,
+                                               'Участников показывают пулами, а исполнителей – дорожками пула.')
+    assert ok
+    _, _, ok = await grading.grade_text_answer('Чем пул отличается от дорожки?', reference,
+                                               'Это шлюзы и события процесса.')
+    assert not ok

@@ -11,7 +11,18 @@ from pathlib import Path
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from .models import Achievement, Course, Option, Role, Task, TaskKind, TaskSection, Topic, User
+from .models import (
+    Achievement,
+    AnswerType,
+    Course,
+    Option,
+    Role,
+    Task,
+    TaskKind,
+    TaskSection,
+    Topic,
+    User,
+)
 from .security import hash_password
 from .seed_data import diagrams
 from .services.progress import ACHIEVEMENTS
@@ -68,8 +79,11 @@ async def ensure_bank(session: AsyncSession, by_number: dict[int, int]) -> int:
     if not quizzes:
         for item in load_quiz_bank():
             session.add(Task(topic_id=by_number[item['topic']], kind=TaskKind.quiz, notation=item['notation'],
+                             answer_type=AnswerType(item.get('answer_type', 'single')),
+                             reference_answer=item.get('reference_answer'),
                              section=TaskSection(item['section']), set_title=item['set_title'], prompt=item['prompt'],
-                             options=_options((o['text'], o['correct'], o['explanation']) for o in item['options'])))
+                             options=_options((o['text'], o['correct'], o['explanation'])
+                                              for o in item.get('options', []))))
             added += 1
     existing = {task.prompt: task for task in (await session.execute(
         select(Task).where(Task.kind == TaskKind.find_error))).scalars()}

@@ -1,0 +1,1893 @@
+{
+ "summary": {
+  "cases": 90,
+  "questions": 30,
+  "model_failures": 0,
+  "model": {
+   "best_balanced": 1.0,
+   "interval": [
+    0.76,
+    0.9
+   ],
+   "threshold": 0.83
+  },
+  "model_at_threshold": {
+   "correct": {
+    "n": 30,
+    "accepted": 30,
+    "mean_score": 0.997
+   },
+   "partial": {
+    "n": 30,
+    "accepted": 0,
+    "mean_score": 0.218
+   },
+   "wrong": {
+    "n": 30,
+    "accepted": 0,
+    "mean_score": 0.0
+   }
+  },
+  "model_at_current": {
+   "threshold": 0.7,
+   "correct": {
+    "n": 30,
+    "accepted": 30,
+    "mean_score": 0.997
+   },
+   "partial": {
+    "n": 30,
+    "accepted": 1,
+    "mean_score": 0.218
+   },
+   "wrong": {
+    "n": 30,
+    "accepted": 0,
+    "mean_score": 0.0
+   }
+  },
+  "lexical": {
+   "best_balanced": 0.9167,
+   "interval": [
+    0.22,
+    0.22
+   ],
+   "threshold": 0.22
+  },
+  "lexical_at_threshold": {
+   "correct": {
+    "n": 30,
+    "accepted": 29,
+    "mean_score": 0.468
+   },
+   "partial": {
+    "n": 30,
+    "accepted": 5,
+    "mean_score": 0.152
+   },
+   "wrong": {
+    "n": 30,
+    "accepted": 3,
+    "mean_score": 0.132
+   }
+  }
+ },
+ "model_grid": [
+  {
+   "t": 0.05,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.633,
+   "balanced": 0.8167
+  },
+  {
+   "t": 0.06,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.633,
+   "balanced": 0.8167
+  },
+  {
+   "t": 0.07,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.633,
+   "balanced": 0.8167
+  },
+  {
+   "t": 0.08,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.633,
+   "balanced": 0.8167
+  },
+  {
+   "t": 0.09,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.633,
+   "balanced": 0.8167
+  },
+  {
+   "t": 0.1,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.633,
+   "balanced": 0.8167
+  },
+  {
+   "t": 0.11,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.683,
+   "balanced": 0.8417
+  },
+  {
+   "t": 0.12,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.683,
+   "balanced": 0.8417
+  },
+  {
+   "t": 0.13,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.683,
+   "balanced": 0.8417
+  },
+  {
+   "t": 0.14,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.683,
+   "balanced": 0.8417
+  },
+  {
+   "t": 0.15,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.683,
+   "balanced": 0.8417
+  },
+  {
+   "t": 0.16,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.683,
+   "balanced": 0.8417
+  },
+  {
+   "t": 0.17,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.683,
+   "balanced": 0.8417
+  },
+  {
+   "t": 0.18,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.683,
+   "balanced": 0.8417
+  },
+  {
+   "t": 0.19,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.683,
+   "balanced": 0.8417
+  },
+  {
+   "t": 0.2,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.683,
+   "balanced": 0.8417
+  },
+  {
+   "t": 0.21,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.817,
+   "balanced": 0.9083
+  },
+  {
+   "t": 0.22,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.817,
+   "balanced": 0.9083
+  },
+  {
+   "t": 0.23,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.817,
+   "balanced": 0.9083
+  },
+  {
+   "t": 0.24,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.817,
+   "balanced": 0.9083
+  },
+  {
+   "t": 0.25,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.817,
+   "balanced": 0.9083
+  },
+  {
+   "t": 0.26,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.867,
+   "balanced": 0.9333
+  },
+  {
+   "t": 0.27,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.867,
+   "balanced": 0.9333
+  },
+  {
+   "t": 0.28,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.867,
+   "balanced": 0.9333
+  },
+  {
+   "t": 0.29,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.867,
+   "balanced": 0.9333
+  },
+  {
+   "t": 0.3,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.867,
+   "balanced": 0.9333
+  },
+  {
+   "t": 0.31,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.883,
+   "balanced": 0.9417
+  },
+  {
+   "t": 0.32,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.883,
+   "balanced": 0.9417
+  },
+  {
+   "t": 0.33,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.883,
+   "balanced": 0.9417
+  },
+  {
+   "t": 0.34,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.9,
+   "balanced": 0.95
+  },
+  {
+   "t": 0.35,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.9,
+   "balanced": 0.95
+  },
+  {
+   "t": 0.36,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.9,
+   "balanced": 0.95
+  },
+  {
+   "t": 0.37,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.9,
+   "balanced": 0.95
+  },
+  {
+   "t": 0.38,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.9,
+   "balanced": 0.95
+  },
+  {
+   "t": 0.39,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.9,
+   "balanced": 0.95
+  },
+  {
+   "t": 0.4,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.9,
+   "balanced": 0.95
+  },
+  {
+   "t": 0.41,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.9,
+   "balanced": 0.95
+  },
+  {
+   "t": 0.42,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.9,
+   "balanced": 0.95
+  },
+  {
+   "t": 0.43,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.9,
+   "balanced": 0.95
+  },
+  {
+   "t": 0.44,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.9,
+   "balanced": 0.95
+  },
+  {
+   "t": 0.45,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.9,
+   "balanced": 0.95
+  },
+  {
+   "t": 0.46,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.9,
+   "balanced": 0.95
+  },
+  {
+   "t": 0.47,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.9,
+   "balanced": 0.95
+  },
+  {
+   "t": 0.48,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.9,
+   "balanced": 0.95
+  },
+  {
+   "t": 0.49,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.9,
+   "balanced": 0.95
+  },
+  {
+   "t": 0.5,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.9,
+   "balanced": 0.95
+  },
+  {
+   "t": 0.51,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.983,
+   "balanced": 0.9917
+  },
+  {
+   "t": 0.52,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.983,
+   "balanced": 0.9917
+  },
+  {
+   "t": 0.53,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.983,
+   "balanced": 0.9917
+  },
+  {
+   "t": 0.54,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.983,
+   "balanced": 0.9917
+  },
+  {
+   "t": 0.55,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.983,
+   "balanced": 0.9917
+  },
+  {
+   "t": 0.56,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.983,
+   "balanced": 0.9917
+  },
+  {
+   "t": 0.57,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.983,
+   "balanced": 0.9917
+  },
+  {
+   "t": 0.58,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.983,
+   "balanced": 0.9917
+  },
+  {
+   "t": 0.59,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.983,
+   "balanced": 0.9917
+  },
+  {
+   "t": 0.6,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.983,
+   "balanced": 0.9917
+  },
+  {
+   "t": 0.61,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.983,
+   "balanced": 0.9917
+  },
+  {
+   "t": 0.62,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.983,
+   "balanced": 0.9917
+  },
+  {
+   "t": 0.63,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.983,
+   "balanced": 0.9917
+  },
+  {
+   "t": 0.64,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.983,
+   "balanced": 0.9917
+  },
+  {
+   "t": 0.65,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.983,
+   "balanced": 0.9917
+  },
+  {
+   "t": 0.66,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.983,
+   "balanced": 0.9917
+  },
+  {
+   "t": 0.67,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.983,
+   "balanced": 0.9917
+  },
+  {
+   "t": 0.68,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.983,
+   "balanced": 0.9917
+  },
+  {
+   "t": 0.69,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.983,
+   "balanced": 0.9917
+  },
+  {
+   "t": 0.7,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.983,
+   "balanced": 0.9917
+  },
+  {
+   "t": 0.71,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.983,
+   "balanced": 0.9917
+  },
+  {
+   "t": 0.72,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.983,
+   "balanced": 0.9917
+  },
+  {
+   "t": 0.73,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.983,
+   "balanced": 0.9917
+  },
+  {
+   "t": 0.74,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.983,
+   "balanced": 0.9917
+  },
+  {
+   "t": 0.75,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.983,
+   "balanced": 0.9917
+  },
+  {
+   "t": 0.76,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 1.0,
+   "balanced": 1.0
+  },
+  {
+   "t": 0.77,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 1.0,
+   "balanced": 1.0
+  },
+  {
+   "t": 0.78,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 1.0,
+   "balanced": 1.0
+  },
+  {
+   "t": 0.79,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 1.0,
+   "balanced": 1.0
+  },
+  {
+   "t": 0.8,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 1.0,
+   "balanced": 1.0
+  },
+  {
+   "t": 0.81,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 1.0,
+   "balanced": 1.0
+  },
+  {
+   "t": 0.82,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 1.0,
+   "balanced": 1.0
+  },
+  {
+   "t": 0.83,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 1.0,
+   "balanced": 1.0
+  },
+  {
+   "t": 0.84,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 1.0,
+   "balanced": 1.0
+  },
+  {
+   "t": 0.85,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 1.0,
+   "balanced": 1.0
+  },
+  {
+   "t": 0.86,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 1.0,
+   "balanced": 1.0
+  },
+  {
+   "t": 0.87,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 1.0,
+   "balanced": 1.0
+  },
+  {
+   "t": 0.88,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 1.0,
+   "balanced": 1.0
+  },
+  {
+   "t": 0.89,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 1.0,
+   "balanced": 1.0
+  },
+  {
+   "t": 0.9,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 1.0,
+   "balanced": 1.0
+  },
+  {
+   "t": 0.91,
+   "accepted_correct": 0.967,
+   "rejected_incorrect": 1.0,
+   "balanced": 0.9833
+  },
+  {
+   "t": 0.92,
+   "accepted_correct": 0.967,
+   "rejected_incorrect": 1.0,
+   "balanced": 0.9833
+  },
+  {
+   "t": 0.93,
+   "accepted_correct": 0.967,
+   "rejected_incorrect": 1.0,
+   "balanced": 0.9833
+  },
+  {
+   "t": 0.94,
+   "accepted_correct": 0.967,
+   "rejected_incorrect": 1.0,
+   "balanced": 0.9833
+  },
+  {
+   "t": 0.95,
+   "accepted_correct": 0.967,
+   "rejected_incorrect": 1.0,
+   "balanced": 0.9833
+  }
+ ],
+ "lexical_grid": [
+  {
+   "t": 0.05,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.1,
+   "balanced": 0.55
+  },
+  {
+   "t": 0.06,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.133,
+   "balanced": 0.5667
+  },
+  {
+   "t": 0.07,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.183,
+   "balanced": 0.5917
+  },
+  {
+   "t": 0.08,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.2,
+   "balanced": 0.6
+  },
+  {
+   "t": 0.09,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.283,
+   "balanced": 0.6417
+  },
+  {
+   "t": 0.1,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.417,
+   "balanced": 0.7083
+  },
+  {
+   "t": 0.11,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.467,
+   "balanced": 0.7333
+  },
+  {
+   "t": 0.12,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.517,
+   "balanced": 0.7583
+  },
+  {
+   "t": 0.13,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.533,
+   "balanced": 0.7667
+  },
+  {
+   "t": 0.14,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.583,
+   "balanced": 0.7917
+  },
+  {
+   "t": 0.15,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.6,
+   "balanced": 0.8
+  },
+  {
+   "t": 0.16,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.633,
+   "balanced": 0.8167
+  },
+  {
+   "t": 0.17,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.667,
+   "balanced": 0.8333
+  },
+  {
+   "t": 0.18,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.733,
+   "balanced": 0.8667
+  },
+  {
+   "t": 0.19,
+   "accepted_correct": 1.0,
+   "rejected_incorrect": 0.767,
+   "balanced": 0.8833
+  },
+  {
+   "t": 0.2,
+   "accepted_correct": 0.967,
+   "rejected_incorrect": 0.817,
+   "balanced": 0.8917
+  },
+  {
+   "t": 0.21,
+   "accepted_correct": 0.967,
+   "rejected_incorrect": 0.85,
+   "balanced": 0.9083
+  },
+  {
+   "t": 0.22,
+   "accepted_correct": 0.967,
+   "rejected_incorrect": 0.867,
+   "balanced": 0.9167
+  },
+  {
+   "t": 0.23,
+   "accepted_correct": 0.933,
+   "rejected_incorrect": 0.883,
+   "balanced": 0.9083
+  },
+  {
+   "t": 0.24,
+   "accepted_correct": 0.9,
+   "rejected_incorrect": 0.883,
+   "balanced": 0.8917
+  },
+  {
+   "t": 0.25,
+   "accepted_correct": 0.867,
+   "rejected_incorrect": 0.9,
+   "balanced": 0.8833
+  },
+  {
+   "t": 0.26,
+   "accepted_correct": 0.867,
+   "rejected_incorrect": 0.9,
+   "balanced": 0.8833
+  },
+  {
+   "t": 0.27,
+   "accepted_correct": 0.867,
+   "rejected_incorrect": 0.917,
+   "balanced": 0.8917
+  },
+  {
+   "t": 0.28,
+   "accepted_correct": 0.833,
+   "rejected_incorrect": 0.917,
+   "balanced": 0.875
+  },
+  {
+   "t": 0.29,
+   "accepted_correct": 0.8,
+   "rejected_incorrect": 0.917,
+   "balanced": 0.8583
+  },
+  {
+   "t": 0.3,
+   "accepted_correct": 0.8,
+   "rejected_incorrect": 0.95,
+   "balanced": 0.875
+  },
+  {
+   "t": 0.31,
+   "accepted_correct": 0.8,
+   "rejected_incorrect": 0.967,
+   "balanced": 0.8833
+  },
+  {
+   "t": 0.32,
+   "accepted_correct": 0.8,
+   "rejected_incorrect": 0.967,
+   "balanced": 0.8833
+  },
+  {
+   "t": 0.33,
+   "accepted_correct": 0.8,
+   "rejected_incorrect": 0.983,
+   "balanced": 0.8917
+  },
+  {
+   "t": 0.34,
+   "accepted_correct": 0.8,
+   "rejected_incorrect": 0.983,
+   "balanced": 0.8917
+  },
+  {
+   "t": 0.35,
+   "accepted_correct": 0.7,
+   "rejected_incorrect": 0.983,
+   "balanced": 0.8417
+  },
+  {
+   "t": 0.36,
+   "accepted_correct": 0.667,
+   "rejected_incorrect": 0.983,
+   "balanced": 0.825
+  },
+  {
+   "t": 0.37,
+   "accepted_correct": 0.667,
+   "rejected_incorrect": 0.983,
+   "balanced": 0.825
+  },
+  {
+   "t": 0.38,
+   "accepted_correct": 0.667,
+   "rejected_incorrect": 0.983,
+   "balanced": 0.825
+  },
+  {
+   "t": 0.39,
+   "accepted_correct": 0.667,
+   "rejected_incorrect": 0.983,
+   "balanced": 0.825
+  },
+  {
+   "t": 0.4,
+   "accepted_correct": 0.633,
+   "rejected_incorrect": 0.983,
+   "balanced": 0.8083
+  },
+  {
+   "t": 0.41,
+   "accepted_correct": 0.633,
+   "rejected_incorrect": 0.983,
+   "balanced": 0.8083
+  },
+  {
+   "t": 0.42,
+   "accepted_correct": 0.567,
+   "rejected_incorrect": 0.983,
+   "balanced": 0.775
+  },
+  {
+   "t": 0.43,
+   "accepted_correct": 0.567,
+   "rejected_incorrect": 0.983,
+   "balanced": 0.775
+  },
+  {
+   "t": 0.44,
+   "accepted_correct": 0.533,
+   "rejected_incorrect": 0.983,
+   "balanced": 0.7583
+  },
+  {
+   "t": 0.45,
+   "accepted_correct": 0.467,
+   "rejected_incorrect": 0.983,
+   "balanced": 0.725
+  },
+  {
+   "t": 0.46,
+   "accepted_correct": 0.433,
+   "rejected_incorrect": 0.983,
+   "balanced": 0.7083
+  },
+  {
+   "t": 0.47,
+   "accepted_correct": 0.4,
+   "rejected_incorrect": 0.983,
+   "balanced": 0.6917
+  },
+  {
+   "t": 0.48,
+   "accepted_correct": 0.4,
+   "rejected_incorrect": 0.983,
+   "balanced": 0.6917
+  },
+  {
+   "t": 0.49,
+   "accepted_correct": 0.4,
+   "rejected_incorrect": 0.983,
+   "balanced": 0.6917
+  },
+  {
+   "t": 0.5,
+   "accepted_correct": 0.4,
+   "rejected_incorrect": 0.983,
+   "balanced": 0.6917
+  },
+  {
+   "t": 0.51,
+   "accepted_correct": 0.4,
+   "rejected_incorrect": 0.983,
+   "balanced": 0.6917
+  },
+  {
+   "t": 0.52,
+   "accepted_correct": 0.4,
+   "rejected_incorrect": 0.983,
+   "balanced": 0.6917
+  },
+  {
+   "t": 0.53,
+   "accepted_correct": 0.4,
+   "rejected_incorrect": 0.983,
+   "balanced": 0.6917
+  },
+  {
+   "t": 0.54,
+   "accepted_correct": 0.4,
+   "rejected_incorrect": 1.0,
+   "balanced": 0.7
+  },
+  {
+   "t": 0.55,
+   "accepted_correct": 0.4,
+   "rejected_incorrect": 1.0,
+   "balanced": 0.7
+  },
+  {
+   "t": 0.56,
+   "accepted_correct": 0.333,
+   "rejected_incorrect": 1.0,
+   "balanced": 0.6667
+  },
+  {
+   "t": 0.57,
+   "accepted_correct": 0.3,
+   "rejected_incorrect": 1.0,
+   "balanced": 0.65
+  },
+  {
+   "t": 0.58,
+   "accepted_correct": 0.267,
+   "rejected_incorrect": 1.0,
+   "balanced": 0.6333
+  },
+  {
+   "t": 0.59,
+   "accepted_correct": 0.2,
+   "rejected_incorrect": 1.0,
+   "balanced": 0.6
+  },
+  {
+   "t": 0.6,
+   "accepted_correct": 0.2,
+   "rejected_incorrect": 1.0,
+   "balanced": 0.6
+  },
+  {
+   "t": 0.61,
+   "accepted_correct": 0.2,
+   "rejected_incorrect": 1.0,
+   "balanced": 0.6
+  },
+  {
+   "t": 0.62,
+   "accepted_correct": 0.167,
+   "rejected_incorrect": 1.0,
+   "balanced": 0.5833
+  },
+  {
+   "t": 0.63,
+   "accepted_correct": 0.167,
+   "rejected_incorrect": 1.0,
+   "balanced": 0.5833
+  },
+  {
+   "t": 0.64,
+   "accepted_correct": 0.167,
+   "rejected_incorrect": 1.0,
+   "balanced": 0.5833
+  },
+  {
+   "t": 0.65,
+   "accepted_correct": 0.133,
+   "rejected_incorrect": 1.0,
+   "balanced": 0.5667
+  },
+  {
+   "t": 0.66,
+   "accepted_correct": 0.133,
+   "rejected_incorrect": 1.0,
+   "balanced": 0.5667
+  },
+  {
+   "t": 0.67,
+   "accepted_correct": 0.1,
+   "rejected_incorrect": 1.0,
+   "balanced": 0.55
+  },
+  {
+   "t": 0.68,
+   "accepted_correct": 0.1,
+   "rejected_incorrect": 1.0,
+   "balanced": 0.55
+  },
+  {
+   "t": 0.69,
+   "accepted_correct": 0.067,
+   "rejected_incorrect": 1.0,
+   "balanced": 0.5333
+  },
+  {
+   "t": 0.7,
+   "accepted_correct": 0.067,
+   "rejected_incorrect": 1.0,
+   "balanced": 0.5333
+  },
+  {
+   "t": 0.71,
+   "accepted_correct": 0.067,
+   "rejected_incorrect": 1.0,
+   "balanced": 0.5333
+  },
+  {
+   "t": 0.72,
+   "accepted_correct": 0.033,
+   "rejected_incorrect": 1.0,
+   "balanced": 0.5167
+  },
+  {
+   "t": 0.73,
+   "accepted_correct": 0.033,
+   "rejected_incorrect": 1.0,
+   "balanced": 0.5167
+  },
+  {
+   "t": 0.74,
+   "accepted_correct": 0.033,
+   "rejected_incorrect": 1.0,
+   "balanced": 0.5167
+  },
+  {
+   "t": 0.75,
+   "accepted_correct": 0.033,
+   "rejected_incorrect": 1.0,
+   "balanced": 0.5167
+  },
+  {
+   "t": 0.76,
+   "accepted_correct": 0.033,
+   "rejected_incorrect": 1.0,
+   "balanced": 0.5167
+  },
+  {
+   "t": 0.77,
+   "accepted_correct": 0.033,
+   "rejected_incorrect": 1.0,
+   "balanced": 0.5167
+  },
+  {
+   "t": 0.78,
+   "accepted_correct": 0.033,
+   "rejected_incorrect": 1.0,
+   "balanced": 0.5167
+  },
+  {
+   "t": 0.79,
+   "accepted_correct": 0.033,
+   "rejected_incorrect": 1.0,
+   "balanced": 0.5167
+  },
+  {
+   "t": 0.8,
+   "accepted_correct": 0.033,
+   "rejected_incorrect": 1.0,
+   "balanced": 0.5167
+  },
+  {
+   "t": 0.81,
+   "accepted_correct": 0.033,
+   "rejected_incorrect": 1.0,
+   "balanced": 0.5167
+  },
+  {
+   "t": 0.82,
+   "accepted_correct": 0.033,
+   "rejected_incorrect": 1.0,
+   "balanced": 0.5167
+  },
+  {
+   "t": 0.83,
+   "accepted_correct": 0.033,
+   "rejected_incorrect": 1.0,
+   "balanced": 0.5167
+  },
+  {
+   "t": 0.84,
+   "accepted_correct": 0.033,
+   "rejected_incorrect": 1.0,
+   "balanced": 0.5167
+  },
+  {
+   "t": 0.85,
+   "accepted_correct": 0.033,
+   "rejected_incorrect": 1.0,
+   "balanced": 0.5167
+  },
+  {
+   "t": 0.86,
+   "accepted_correct": 0.033,
+   "rejected_incorrect": 1.0,
+   "balanced": 0.5167
+  },
+  {
+   "t": 0.87,
+   "accepted_correct": 0.033,
+   "rejected_incorrect": 1.0,
+   "balanced": 0.5167
+  },
+  {
+   "t": 0.88,
+   "accepted_correct": 0.033,
+   "rejected_incorrect": 1.0,
+   "balanced": 0.5167
+  },
+  {
+   "t": 0.89,
+   "accepted_correct": 0.033,
+   "rejected_incorrect": 1.0,
+   "balanced": 0.5167
+  },
+  {
+   "t": 0.9,
+   "accepted_correct": 0.033,
+   "rejected_incorrect": 1.0,
+   "balanced": 0.5167
+  },
+  {
+   "t": 0.91,
+   "accepted_correct": 0.033,
+   "rejected_incorrect": 1.0,
+   "balanced": 0.5167
+  },
+  {
+   "t": 0.92,
+   "accepted_correct": 0.033,
+   "rejected_incorrect": 1.0,
+   "balanced": 0.5167
+  },
+  {
+   "t": 0.93,
+   "accepted_correct": 0.033,
+   "rejected_incorrect": 1.0,
+   "balanced": 0.5167
+  },
+  {
+   "t": 0.94,
+   "accepted_correct": 0.033,
+   "rejected_incorrect": 1.0,
+   "balanced": 0.5167
+  },
+  {
+   "t": 0.95,
+   "accepted_correct": 0.033,
+   "rejected_incorrect": 1.0,
+   "balanced": 0.5167
+  }
+ ],
+ "cases": [
+  {
+   "prompt": "Назовите модель жизненного цикла, в которой проект разбивается на короткие итерации с рабочим продуктом в конце каждой, и объясните, почему она снижает риск.",
+   "kind": "correct",
+   "answer": "Это итеративная модель, например Scrum. Работу делят на короткие циклы, и после каждого заказчик видит рабочую версию. Ошибки и неверно понятые требования обнаруживаются рано, поэтому риск сделать не то, что нужно, меньше.",
+   "reference": "Итеративная (в том числе Agile) модель: проект выполняется короткими итерациями, в конце каждой создается работоспособный инкремент и проводится проверка с заказчиком. Ранняя обратная связь и постоянная переоценка требований снижают риск сделать не тот продукт.",
+   "model_score": 1.0,
+   "lexical_score": 0.22
+  },
+  {
+   "prompt": "Назовите модель жизненного цикла, в которой проект разбивается на короткие итерации с рабочим продуктом в конце каждой, и объясните, почему она снижает риск.",
+   "kind": "partial",
+   "answer": "Итеративная модель, проект делится на итерации по несколько недель.",
+   "reference": "Итеративная (в том числе Agile) модель: проект выполняется короткими итерациями, в конце каждой создается работоспособный инкремент и проводится проверка с заказчиком. Ранняя обратная связь и постоянная переоценка требований снижают риск сделать не тот продукт.",
+   "model_score": 0.5,
+   "lexical_score": 0.188
+  },
+  {
+   "prompt": "Назовите модель жизненного цикла, в которой проект разбивается на короткие итерации с рабочим продуктом в конце каждой, и объясните, почему она снижает риск.",
+   "kind": "wrong",
+   "answer": "Каскадная модель: этапы идут строго друг за другом, поэтому все требования фиксируются заранее и риск снижается.",
+   "reference": "Итеративная (в том числе Agile) модель: проект выполняется короткими итерациями, в конце каждой создается работоспособный инкремент и проводится проверка с заказчиком. Ранняя обратная связь и постоянная переоценка требований снижают риск сделать не тот продукт.",
+   "model_score": 0.0,
+   "lexical_score": 0.154
+  },
+  {
+   "prompt": "Что означает каждая из четырех сторон функционального блока IDEF0? Перечислите.",
+   "kind": "correct",
+   "answer": "Слева входы – то, что функция перерабатывает; сверху управление – правила и нормативы; справа выходы – результат; снизу механизмы – люди, программы и оборудование, которые выполняют работу.",
+   "reference": "Вход — слева: то, что преобразуется функцией. Управление — сверху: правила, ограничения и нормативы. Выход — справа: результат работы. Механизм — снизу: ресурсы, исполнители и инструменты.",
+   "model_score": 1.0,
+   "lexical_score": 0.562
+  },
+  {
+   "prompt": "Что означает каждая из четырех сторон функционального блока IDEF0? Перечислите.",
+   "kind": "partial",
+   "answer": "Слева вход, справа выход, сверху управление.",
+   "reference": "Вход — слева: то, что преобразуется функцией. Управление — сверху: правила, ограничения и нормативы. Выход — справа: результат работы. Механизм — снизу: ресурсы, исполнители и инструменты.",
+   "model_score": 0.75,
+   "lexical_score": 0.293
+  },
+  {
+   "prompt": "Что означает каждая из четырех сторон функционального блока IDEF0? Перечислите.",
+   "kind": "wrong",
+   "answer": "Сверху вход, снизу выход, слева исполнители, справа данные, которые сохраняются в хранилище.",
+   "reference": "Вход — слева: то, что преобразуется функцией. Управление — сверху: правила, ограничения и нормативы. Выход — справа: результат работы. Механизм — снизу: ресурсы, исполнители и инструменты.",
+   "model_score": 0.0,
+   "lexical_score": 0.326
+  },
+  {
+   "prompt": "Перечислите основные элементы диаграммы потоков данных (DFD) и укажите, что каждый из них обозначает.",
+   "kind": "correct",
+   "answer": "Внешняя сущность – тот, кто снаружи передает или получает данные; процесс – то, что преобразует данные; хранилище – место, где данные накапливаются; поток данных – стрелка, по которой данные перемещаются.",
+   "reference": "Процесс — преобразование данных; поток данных — движение данных между элементами; хранилище данных — накопитель информации; внешняя сущность — источник или получатель данных за пределами системы.",
+   "model_score": 1.0,
+   "lexical_score": 0.435
+  },
+  {
+   "prompt": "Перечислите основные элементы диаграммы потоков данных (DFD) и укажите, что каждый из них обозначает.",
+   "kind": "partial",
+   "answer": "Процессы и потоки данных между ними.",
+   "reference": "Процесс — преобразование данных; поток данных — движение данных между элементами; хранилище данных — накопитель информации; внешняя сущность — источник или получатель данных за пределами системы.",
+   "model_score": 0.25,
+   "lexical_score": 0.206
+  },
+  {
+   "prompt": "Перечислите основные элементы диаграммы потоков данных (DFD) и укажите, что каждый из них обозначает.",
+   "kind": "wrong",
+   "answer": "Пулы, дорожки, события и шлюзы, а также стрелки потока управления.",
+   "reference": "Процесс — преобразование данных; поток данных — движение данных между элементами; хранилище данных — накопитель информации; внешняя сущность — источник или получатель данных за пределами системы.",
+   "model_score": 0.0,
+   "lexical_score": 0.042
+  },
+  {
+   "prompt": "Что такое третья нормальная форма? Сформулируйте условие.",
+   "kind": "correct",
+   "answer": "Таблица должна быть во второй нормальной форме, и неключевые поля не должны зависеть друг от друга – только от ключа, то есть транзитивных зависимостей нет.",
+   "reference": "Отношение находится в 3НФ, если оно находится во 2НФ и каждый неключевой атрибут зависит только от первичного ключа, без транзитивных зависимостей от других неключевых атрибутов.",
+   "model_score": 1.0,
+   "lexical_score": 0.354
+  },
+  {
+   "prompt": "Что такое третья нормальная форма? Сформулируйте условие.",
+   "kind": "partial",
+   "answer": "Это когда таблица находится во второй нормальной форме.",
+   "reference": "Отношение находится в 3НФ, если оно находится во 2НФ и каждый неключевой атрибут зависит только от первичного ключа, без транзитивных зависимостей от других неключевых атрибутов.",
+   "model_score": 0.2,
+   "lexical_score": 0.109
+  },
+  {
+   "prompt": "Что такое третья нормальная форма? Сформулируйте условие.",
+   "kind": "wrong",
+   "answer": "Третья нормальная форма – когда все значения в ячейках атомарны и нет повторяющихся групп.",
+   "reference": "Отношение находится в 3НФ, если оно находится во 2НФ и каждый неключевой атрибут зависит только от первичного ключа, без транзитивных зависимостей от других неключевых атрибутов.",
+   "model_score": 0.0,
+   "lexical_score": 0.041
+  },
+  {
+   "prompt": "Перечислите уровни модели C4 и кратко опишите назначение каждого.",
+   "kind": "correct",
+   "answer": "Контекст показывает систему среди пользователей и внешних систем, контейнеры – из каких приложений и баз данных она состоит, компоненты – модули внутри контейнера, код – классы, его обычно не рисуют.",
+   "reference": "Контекст — система и внешние участники; контейнеры — приложения, сервисы и хранилища данных; компоненты — модули внутри контейнера; код — классы и интерфейсы, обычно не рисуется отдельно.",
+   "model_score": 1.0,
+   "lexical_score": 0.668
+  },
+  {
+   "prompt": "Перечислите уровни модели C4 и кратко опишите назначение каждого.",
+   "kind": "partial",
+   "answer": "Контекст и контейнеры: сначала система целиком, потом ее приложения и базы данных.",
+   "reference": "Контекст — система и внешние участники; контейнеры — приложения, сервисы и хранилища данных; компоненты — модули внутри контейнера; код — классы и интерфейсы, обычно не рисуется отдельно.",
+   "model_score": 0.25,
+   "lexical_score": 0.292
+  },
+  {
+   "prompt": "Перечислите уровни модели C4 и кратко опишите назначение каждого.",
+   "kind": "wrong",
+   "answer": "Уровни C4 – это представление, бизнес-логика, доступ к данным и база данных.",
+   "reference": "Контекст — система и внешние участники; контейнеры — приложения, сервисы и хранилища данных; компоненты — модули внутри контейнера; код — классы и интерфейсы, обычно не рисуется отдельно.",
+   "model_score": 0.0,
+   "lexical_score": 0.087
+  },
+  {
+   "prompt": "Как устроена многослойная архитектура и зачем нужны слои?",
+   "kind": "correct",
+   "answer": "Приложение делится на уровни: интерфейс, бизнес-логика и работа с данными. Каждый уровень обращается к нижнему через интерфейс и не знает его внутреннего устройства, поэтому связанность меньше, а уровень можно заменить или протестировать отдельно.",
+   "reference": "Система делится на слои, например представление, бизнес-логика и доступ к данным. Каждый слой предоставляет интерфейс верхнему и скрывает детали реализации. Это снижает связанность и упрощает замену и тестирование.",
+   "model_score": 1.0,
+   "lexical_score": 0.249
+  },
+  {
+   "prompt": "Как устроена многослойная архитектура и зачем нужны слои?",
+   "kind": "partial",
+   "answer": "Есть слой представления, слой логики и слой данных.",
+   "reference": "Система делится на слои, например представление, бизнес-логика и доступ к данным. Каждый слой предоставляет интерфейс верхнему и скрывает детали реализации. Это снижает связанность и упрощает замену и тестирование.",
+   "model_score": 0.5,
+   "lexical_score": 0.137
+  },
+  {
+   "prompt": "Как устроена многослойная архитектура и зачем нужны слои?",
+   "kind": "wrong",
+   "answer": "Слои нужны, чтобы каждый микросервис разворачивался на отдельном сервере и масштабировался независимо.",
+   "reference": "Система делится на слои, например представление, бизнес-логика и доступ к данным. Каждый слой предоставляет интерфейс верхнему и скрывает детали реализации. Это снижает связанность и упрощает замену и тестирование.",
+   "model_score": 0.0,
+   "lexical_score": 0.132
+  },
+  {
+   "prompt": "Что такое ADR и какую информацию он фиксирует?",
+   "kind": "correct",
+   "answer": "ADR – запись об архитектурном решении. В ней пишут, какая была проблема и контекст, какие варианты рассматривали, что выбрали и почему, какие последствия и какой статус у решения.",
+   "reference": "ADR (запись архитектурного решения) фиксирует принятое архитектурное решение: контекст и проблему, рассмотренные варианты, выбранный вариант, обоснование, последствия и статус.",
+   "model_score": 1.0,
+   "lexical_score": 0.615
+  },
+  {
+   "prompt": "Что такое ADR и какую информацию он фиксирует?",
+   "kind": "partial",
+   "answer": "Это документ, где записывают принятое архитектурное решение.",
+   "reference": "ADR (запись архитектурного решения) фиксирует принятое архитектурное решение: контекст и проблему, рассмотренные варианты, выбранный вариант, обоснование, последствия и статус.",
+   "model_score": 0.3,
+   "lexical_score": 0.245
+  },
+  {
+   "prompt": "Что такое ADR и какую информацию он фиксирует?",
+   "kind": "wrong",
+   "answer": "ADR – это диаграмма развертывания, которая показывает, на каких серверах работают компоненты.",
+   "reference": "ADR (запись архитектурного решения) фиксирует принятое архитектурное решение: контекст и проблему, рассмотренные варианты, выбранный вариант, обоснование, последствия и статус.",
+   "model_score": 0.0,
+   "lexical_score": 0.117
+  },
+  {
+   "prompt": "Как в BPMN разделяют участников процесса и исполнителей внутри одного участника?",
+   "kind": "correct",
+   "answer": "Каждый участник – отдельный пул, а исполнители внутри него – дорожки этого пула. Между пулами передаются только сообщения, поток управления не выходит за пределы пула.",
+   "reference": "Участников процесса показывают пулами, а исполнителей внутри одного участника — дорожками пула. Поток управления остается внутри пула, между пулами передаются сообщения.",
+   "model_score": 1.0,
+   "lexical_score": 0.684
+  },
+  {
+   "prompt": "Как в BPMN разделяют участников процесса и исполнителей внутри одного участника?",
+   "kind": "partial",
+   "answer": "Участников рисуют разными пулами.",
+   "reference": "Участников процесса показывают пулами, а исполнителей внутри одного участника — дорожками пула. Поток управления остается внутри пула, между пулами передаются сообщения.",
+   "model_score": 0.33,
+   "lexical_score": 0.162
+  },
+  {
+   "prompt": "Как в BPMN разделяют участников процесса и исполнителей внутри одного участника?",
+   "kind": "wrong",
+   "answer": "Участников разделяют шлюзами, а исполнителей показывают как подпроцессы.",
+   "reference": "Участников процесса показывают пулами, а исполнителей внутри одного участника — дорожками пула. Поток управления остается внутри пула, между пулами передаются сообщения.",
+   "model_score": 0.0,
+   "lexical_score": 0.26
+  },
+  {
+   "prompt": "В чём разница между агрегацией и композицией на диаграмме классов?",
+   "kind": "correct",
+   "answer": "При агрегации ромб пустой и часть может существовать без целого. При композиции ромб закрашенный, часть принадлежит только целому и удаляется вместе с ним.",
+   "reference": "Агрегация изображается пустым ромбом: часть может жить отдельно от целого. Композиция изображается заполненным ромбом: часть принадлежит целому и уничтожается вместе с ним.",
+   "model_score": 1.0,
+   "lexical_score": 0.584
+  },
+  {
+   "prompt": "В чём разница между агрегацией и композицией на диаграмме классов?",
+   "kind": "partial",
+   "answer": "Агрегация обозначается пустым ромбом, а композиция – закрашенным.",
+   "reference": "Агрегация изображается пустым ромбом: часть может жить отдельно от целого. Композиция изображается заполненным ромбом: часть принадлежит целому и уничтожается вместе с ним.",
+   "model_score": 0.5,
+   "lexical_score": 0.304
+  },
+  {
+   "prompt": "В чём разница между агрегацией и композицией на диаграмме классов?",
+   "kind": "wrong",
+   "answer": "Агрегация – это наследование одного класса от другого, а композиция – реализация интерфейса.",
+   "reference": "Агрегация изображается пустым ромбом: часть может жить отдельно от целого. Композиция изображается заполненным ромбом: часть принадлежит целому и уничтожается вместе с ним.",
+   "model_score": 0.0,
+   "lexical_score": 0.19
+  },
+  {
+   "prompt": "Как соотносятся проверка подлинности пользователя и проверка его прав?",
+   "kind": "correct",
+   "answer": "Сначала система проверяет, кто это, – аутентификация, например по логину и паролю. Потом авторизация решает, что этому пользователю можно делать. Права нельзя надежно выдать, не узнав пользователя.",
+   "reference": "Сначала аутентификация подтверждает, кто пользователь. Затем авторизация определяет, какие действия и ресурсы ему разрешены. Одно не заменяет другое: без аутентификации нельзя надежно назначить права.",
+   "model_score": 1.0,
+   "lexical_score": 0.394
+  },
+  {
+   "prompt": "Как соотносятся проверка подлинности пользователя и проверка его прав?",
+   "kind": "partial",
+   "answer": "Аутентификация – это вход по логину и паролю.",
+   "reference": "Сначала аутентификация подтверждает, кто пользователь. Затем авторизация определяет, какие действия и ресурсы ему разрешены. Одно не заменяет другое: без аутентификации нельзя надежно назначить права.",
+   "model_score": 0.2,
+   "lexical_score": 0.095
+  },
+  {
+   "prompt": "Как соотносятся проверка подлинности пользователя и проверка его прав?",
+   "kind": "wrong",
+   "answer": "Это одно и то же: если пользователь знает пароль, значит у него есть все права.",
+   "reference": "Сначала аутентификация подтверждает, кто пользователь. Затем авторизация определяет, какие действия и ресурсы ему разрешены. Одно не заменяет другое: без аутентификации нельзя надежно назначить права.",
+   "model_score": 0.0,
+   "lexical_score": 0.186
+  },
+  {
+   "prompt": "К какому классу относится система, которая ведет сделки и клиентов отдела продаж?",
+   "kind": "correct",
+   "answer": "Это CRM – система для работы с клиентами и продажами.",
+   "reference": "CRM. CRM поддерживает отношения с клиентами. ERP охватывает ресурсы предприятия, MES – производство в цехе.",
+   "model_score": 1.0,
+   "lexical_score": 0.23
+  },
+  {
+   "prompt": "К какому классу относится система, которая ведет сделки и клиентов отдела продаж?",
+   "kind": "partial",
+   "answer": "Это корпоративная информационная система.",
+   "reference": "CRM. CRM поддерживает отношения с клиентами. ERP охватывает ресурсы предприятия, MES – производство в цехе.",
+   "model_score": 0.0,
+   "lexical_score": 0.064
+  },
+  {
+   "prompt": "К какому классу относится система, которая ведет сделки и клиентов отдела продаж?",
+   "kind": "wrong",
+   "answer": "ERP-система.",
+   "reference": "CRM. CRM поддерживает отношения с клиентами. ERP охватывает ресурсы предприятия, MES – производство в цехе.",
+   "model_score": 0.0,
+   "lexical_score": 0.106
+  },
+  {
+   "prompt": "Что делают на витке спиральной модели прежде расширения функциональности?",
+   "kind": "correct",
+   "answer": "Анализируют риски этого витка и, если что-то неясно, делают прототип.",
+   "reference": "Оценивают риски и при необходимости строят прототип. Спираль Боэма на каждом витке анализирует риски. Прототип нужен там, где риск связан с неопределенностью.",
+   "model_score": 1.0,
+   "lexical_score": 0.196
+  },
+  {
+   "prompt": "Что делают на витке спиральной модели прежде расширения функциональности?",
+   "kind": "partial",
+   "answer": "Планируют следующий виток.",
+   "reference": "Оценивают риски и при необходимости строят прототип. Спираль Боэма на каждом витке анализирует риски. Прототип нужен там, где риск связан с неопределенностью.",
+   "model_score": 0.0,
+   "lexical_score": 0.033
+  },
+  {
+   "prompt": "Что делают на витке спиральной модели прежде расширения функциональности?",
+   "kind": "wrong",
+   "answer": "Сразу пишут код новой функциональности и сдают его заказчику.",
+   "reference": "Оценивают риски и при необходимости строят прототип. Спираль Боэма на каждом витке анализирует риски. Прототип нужен там, где риск связан с неопределенностью.",
+   "model_score": 0.0,
+   "lexical_score": 0.059
+  },
+  {
+   "prompt": "Чем структурный подход отличается от объектно-ориентированного?",
+   "kind": "correct",
+   "answer": "В структурном подходе систему раскладывают на функции и потоки данных (IDEF0, DFD), а в объектно-ориентированном – на объекты, у которых есть данные и поведение и которые описываются классами UML.",
+   "reference": "Структурный делит систему на функции и потоки данных, объектный – на объекты с состоянием и поведением. Структурный анализ опирается на IDEF0 и DFD. Объектный описывает предметную область классами, связями и сценариями.",
+   "model_score": 1.0,
+   "lexical_score": 0.572
+  },
+  {
+   "prompt": "Чем структурный подход отличается от объектно-ориентированного?",
+   "kind": "partial",
+   "answer": "Объектно-ориентированный подход использует классы.",
+   "reference": "Структурный делит систему на функции и потоки данных, объектный – на объекты с состоянием и поведением. Структурный анализ опирается на IDEF0 и DFD. Объектный описывает предметную область классами, связями и сценариями.",
+   "model_score": 0.2,
+   "lexical_score": 0.095
+  },
+  {
+   "prompt": "Чем структурный подход отличается от объектно-ориентированного?",
+   "kind": "wrong",
+   "answer": "Структурный подход применяют только для баз данных, а объектный – только для интерфейса пользователя.",
+   "reference": "Структурный делит систему на функции и потоки данных, объектный – на объекты с состоянием и поведением. Структурный анализ опирается на IDEF0 и DFD. Объектный описывает предметную область классами, связями и сценариями.",
+   "model_score": 0.0,
+   "lexical_score": 0.207
+  },
+  {
+   "prompt": "Что означает категория Must в приоритизации MoSCoW?",
+   "kind": "correct",
+   "answer": "Must – обязательное требование: без него выпуск не имеет смысла.",
+   "reference": "Без этого требования выпуск не имеет смысла. MoSCoW делит требования на Must, Should, Could и Won't. Must обязателен для выбранного выпуска.",
+   "model_score": 1.0,
+   "lexical_score": 0.441
+  },
+  {
+   "prompt": "Что означает категория Must в приоритизации MoSCoW?",
+   "kind": "partial",
+   "answer": "Это одна из категорий MoSCoW.",
+   "reference": "Без этого требования выпуск не имеет смысла. MoSCoW делит требования на Must, Should, Could и Won't. Must обязателен для выбранного выпуска.",
+   "model_score": 0.0,
+   "lexical_score": 0.094
+  },
+  {
+   "prompt": "Что означает категория Must в приоритизации MoSCoW?",
+   "kind": "wrong",
+   "answer": "Must – желательное требование, которое делают, если останется время.",
+   "reference": "Без этого требования выпуск не имеет смысла. MoSCoW делит требования на Must, Should, Could и Won't. Must обязателен для выбранного выпуска.",
+   "model_score": 0.0,
+   "lexical_score": 0.172
+  },
+  {
+   "prompt": "Зачем нужна матрица трассируемости?",
+   "kind": "correct",
+   "answer": "Она показывает, какими решениями, модулями и тестами покрыто каждое требование, и помогает понять, что затронет изменение требования.",
+   "reference": "Чтобы связать требование с проектным решением, тестом и модулем. Матрица показывает покрытие: каждое требование чем-то реализовано и чем-то проверяется. По ней оценивают влияние изменений.",
+   "model_score": 1.0,
+   "lexical_score": 0.343
+  },
+  {
+   "prompt": "Зачем нужна матрица трассируемости?",
+   "kind": "partial",
+   "answer": "Это таблица со списком требований.",
+   "reference": "Чтобы связать требование с проектным решением, тестом и модулем. Матрица показывает покрытие: каждое требование чем-то реализовано и чем-то проверяется. По ней оценивают влияние изменений.",
+   "model_score": 0.1,
+   "lexical_score": 0.08
+  },
+  {
+   "prompt": "Зачем нужна матрица трассируемости?",
+   "kind": "wrong",
+   "answer": "Матрица трассируемости нужна для расчета стоимости проекта по трудоемкости.",
+   "reference": "Чтобы связать требование с проектным решением, тестом и модулем. Матрица показывает покрытие: каждое требование чем-то реализовано и чем-то проверяется. По ней оценивают влияние изменений.",
+   "model_score": 0.0,
+   "lexical_score": 0.142
+  },
+  {
+   "prompt": "Может ли хранилище DFD быть связано с другим хранилищем напрямую?",
+   "kind": "correct",
+   "answer": "Нет, данные из хранилища в хранилище можно передать только через процесс.",
+   "reference": "Нет, между хранилищами нужен процесс. Данные преобразует процесс. Прямой поток «хранилище – хранилище» правилам DFD не соответствует.",
+   "model_score": 1.0,
+   "lexical_score": 0.347
+  },
+  {
+   "prompt": "Может ли хранилище DFD быть связано с другим хранилищем напрямую?",
+   "kind": "partial",
+   "answer": "Обычно так не делают.",
+   "reference": "Нет, между хранилищами нужен процесс. Данные преобразует процесс. Прямой поток «хранилище – хранилище» правилам DFD не соответствует.",
+   "model_score": 0.2,
+   "lexical_score": 0.036
+  },
+  {
+   "prompt": "Может ли хранилище DFD быть связано с другим хранилищем напрямую?",
+   "kind": "wrong",
+   "answer": "Да, хранилища можно соединять стрелкой напрямую, если данные просто копируются.",
+   "reference": "Нет, между хранилищами нужен процесс. Данные преобразует процесс. Прямой поток «хранилище – хранилище» правилам DFD не соответствует.",
+   "model_score": 0.0,
+   "lexical_score": 0.215
+  },
+  {
+   "prompt": "Что запрещает вторая нормальная форма?",
+   "kind": "correct",
+   "answer": "Она запрещает, чтобы неключевое поле зависело только от части составного ключа, – зависимость должна быть от всего ключа.",
+   "reference": "Зависимость неключевого атрибута от части составного ключа. 2НФ нужна для составного ключа: неключевой атрибут зависит от ключа целиком, а не от его части.",
+   "model_score": 1.0,
+   "lexical_score": 0.448
+  },
+  {
+   "prompt": "Что запрещает вторая нормальная форма?",
+   "kind": "partial",
+   "answer": "Она запрещает лишние зависимости в таблице.",
+   "reference": "Зависимость неключевого атрибута от части составного ключа. 2НФ нужна для составного ключа: неключевой атрибут зависит от ключа целиком, а не от его части.",
+   "model_score": 0.2,
+   "lexical_score": 0.116
+  },
+  {
+   "prompt": "Что запрещает вторая нормальная форма?",
+   "kind": "wrong",
+   "answer": "Вторая нормальная форма запрещает пустые значения в столбцах.",
+   "reference": "Зависимость неключевого атрибута от части составного ключа. 2НФ нужна для составного ключа: неключевой атрибут зависит от ключа целиком, а не от его части.",
+   "model_score": 0.0,
+   "lexical_score": 0.053
+  },
+  {
+   "prompt": "Для чего нужен внешний ключ?",
+   "kind": "correct",
+   "answer": "Внешний ключ ссылается на первичный ключ другой таблицы и связывает строки, например заказ с клиентом, и не дает сослаться на несуществующую запись.",
+   "reference": "Чтобы сослаться на первичный ключ другой сущности и связать строки. Внешний ключ реализует связь «один-ко-многим» и поддерживает ссылочную целостность.",
+   "model_score": 1.0,
+   "lexical_score": 0.417
+  },
+  {
+   "prompt": "Для чего нужен внешний ключ?",
+   "kind": "partial",
+   "answer": "Чтобы таблицы были связаны.",
+   "reference": "Чтобы сослаться на первичный ключ другой сущности и связать строки. Внешний ключ реализует связь «один-ко-многим» и поддерживает ссылочную целостность.",
+   "model_score": 0.5,
+   "lexical_score": 0.097
+  },
+  {
+   "prompt": "Для чего нужен внешний ключ?",
+   "kind": "wrong",
+   "answer": "Внешний ключ однозначно определяет каждую строку своей таблицы и не может повторяться.",
+   "reference": "Чтобы сослаться на первичный ключ другой сущности и связать строки. Внешний ключ реализует связь «один-ко-многим» и поддерживает ссылочную целостность.",
+   "model_score": 0.0,
+   "lexical_score": 0.17
+  },
+  {
+   "prompt": "Что требует принцип единственной ответственности из SOLID?",
+   "kind": "correct",
+   "answer": "У класса должна быть одна ответственность, то есть только одна причина для изменения.",
+   "reference": "У класса должна быть одна причина для изменения. Класс меняют по одной причине. Если он и считает скидку, и печатает отчет, и ходит в сеть, ответственности смешаны.",
+   "model_score": 1.0,
+   "lexical_score": 0.412
+  },
+  {
+   "prompt": "Что требует принцип единственной ответственности из SOLID?",
+   "kind": "partial",
+   "answer": "Класс должен быть небольшим.",
+   "reference": "У класса должна быть одна причина для изменения. Класс меняют по одной причине. Если он и считает скидку, и печатает отчет, и ходит в сеть, ответственности смешаны.",
+   "model_score": 0.0,
+   "lexical_score": 0.134
+  },
+  {
+   "prompt": "Что требует принцип единственной ответственности из SOLID?",
+   "kind": "wrong",
+   "answer": "Наследник должен подставляться вместо базового класса без нарушения работы программы.",
+   "reference": "У класса должна быть одна причина для изменения. Класс меняют по одной причине. Если он и считает скидку, и печатает отчет, и ходит в сеть, ответственности смешаны.",
+   "model_score": 0.0,
+   "lexical_score": 0.092
+  },
+  {
+   "prompt": "Чем физическая модель данных отличается от логической?",
+   "kind": "correct",
+   "answer": "Логическая модель описывает сущности, атрибуты и связи без привязки к СУБД, а физическая добавляет таблицы, типы данных, индексы и ограничения под конкретную СУБД.",
+   "reference": "Логическая модель описывает сущности, атрибуты и связи независимо от СУБД. Физическая уточняет типы данных, ключи, индексы, таблицы, ограничения и размещение с учетом особенностей конкретной СУБД.",
+   "model_score": 1.0,
+   "lexical_score": 0.71
+  },
+  {
+   "prompt": "Чем физическая модель данных отличается от логической?",
+   "kind": "partial",
+   "answer": "Физическая модель создается после логической.",
+   "reference": "Логическая модель описывает сущности, атрибуты и связи независимо от СУБД. Физическая уточняет типы данных, ключи, индексы, таблицы, ограничения и размещение с учетом особенностей конкретной СУБД.",
+   "model_score": 0.0,
+   "lexical_score": 0.179
+  },
+  {
+   "prompt": "Чем физическая модель данных отличается от логической?",
+   "kind": "wrong",
+   "answer": "Логическая модель рисуется в нотации Чена, а физическая – в BPMN.",
+   "reference": "Логическая модель описывает сущности, атрибуты и связи независимо от СУБД. Физическая уточняет типы данных, ключи, индексы, таблицы, ограничения и размещение с учетом особенностей конкретной СУБД.",
+   "model_score": 0.0,
+   "lexical_score": 0.199
+  },
+  {
+   "prompt": "Чем модель as-is отличается от to-be?",
+   "kind": "correct",
+   "answer": "As-is описывает, как процесс выполняется сейчас, а to-be – каким он должен стать после изменений и автоматизации.",
+   "reference": "as-is фиксирует, как процесс идет сейчас, to-be – как он должен идти после изменений. Сначала описывают текущую работу, затем целевую. Иначе автоматизация закрепляет лишние шаги.",
+   "model_score": 1.0,
+   "lexical_score": 0.456
+  },
+  {
+   "prompt": "Чем модель as-is отличается от to-be?",
+   "kind": "partial",
+   "answer": "Это две модели бизнес-процесса.",
+   "reference": "as-is фиксирует, как процесс идет сейчас, to-be – как он должен идти после изменений. Сначала описывают текущую работу, затем целевую. Иначе автоматизация закрепляет лишние шаги.",
+   "model_score": 0.0,
+   "lexical_score": 0.061
+  },
+  {
+   "prompt": "Чем модель as-is отличается от to-be?",
+   "kind": "wrong",
+   "answer": "As-is – модель данных, а to-be – модель интерфейса системы.",
+   "reference": "as-is фиксирует, как процесс идет сейчас, to-be – как он должен идти после изменений. Сначала описывают текущую работу, затем целевую. Иначе автоматизация закрепляет лишние шаги.",
+   "model_score": 0.0,
+   "lexical_score": 0.072
+  },
+  {
+   "prompt": "Какой вопрос отвечает на диаграмма IDEF3, в отличие от IDEF0?",
+   "kind": "correct",
+   "answer": "IDEF3 отвечает на вопрос, в каком порядке выполняются работы и где процесс разветвляется, а IDEF0 – какие функции есть и что их окружает.",
+   "reference": "В какой последовательности выполняются работы и где процесс ветвится. IDEF0 показывает функцию и ее окружение. IDEF3 показывает сценарий: порядок, перекрестки и ветви.",
+   "model_score": 1.0,
+   "lexical_score": 0.461
+  },
+  {
+   "prompt": "Какой вопрос отвечает на диаграмма IDEF3, в отличие от IDEF0?",
+   "kind": "partial",
+   "answer": "IDEF3 показывает процесс.",
+   "reference": "В какой последовательности выполняются работы и где процесс ветвится. IDEF0 показывает функцию и ее окружение. IDEF3 показывает сценарий: порядок, перекрестки и ветви.",
+   "model_score": 0.2,
+   "lexical_score": 0.195
+  },
+  {
+   "prompt": "Какой вопрос отвечает на диаграмма IDEF3, в отличие от IDEF0?",
+   "kind": "wrong",
+   "answer": "IDEF3 отвечает, какие данные хранятся в базе и как связаны таблицы.",
+   "reference": "В какой последовательности выполняются работы и где процесс ветвится. IDEF0 показывает функцию и ее окружение. IDEF3 показывает сценарий: порядок, перекрестки и ветви.",
+   "model_score": 0.0,
+   "lexical_score": 0.096
+  },
+  {
+   "prompt": "Как называют фазы RUP?",
+   "kind": "correct",
+   "answer": "Начало, уточнение, построение и внедрение (Inception, Elaboration, Construction, Transition).",
+   "reference": "Начало, уточнение, построение и внедрение. RUP: Inception, Elaboration, Construction, Transition. В уточнении стабилизируют архитектуру и основные риски.",
+   "model_score": 1.0,
+   "lexical_score": 0.646
+  },
+  {
+   "prompt": "Как называют фазы RUP?",
+   "kind": "partial",
+   "answer": "Начало и построение.",
+   "reference": "Начало, уточнение, построение и внедрение. RUP: Inception, Elaboration, Construction, Transition. В уточнении стабилизируют архитектуру и основные риски.",
+   "model_score": 0.25,
+   "lexical_score": 0.173
+  },
+  {
+   "prompt": "Как называют фазы RUP?",
+   "kind": "wrong",
+   "answer": "Анализ, проектирование, кодирование и тестирование.",
+   "reference": "Начало, уточнение, построение и внедрение. RUP: Inception, Elaboration, Construction, Transition. В уточнении стабилизируют архитектуру и основные риски.",
+   "model_score": 0.0,
+   "lexical_score": 0.064
+  },
+  {
+   "prompt": "С чего начинают каноническое проектирование информационной системы?",
+   "kind": "correct",
+   "answer": "С обследования объекта автоматизации и сбора требований к системе.",
+   "reference": "С обследования конкретного объекта и формирования требований к нему. Каноническое проектирование идет от оригинального объекта: обследование, требования, затем проектные стадии.",
+   "model_score": 1.0,
+   "lexical_score": 0.288
+  },
+  {
+   "prompt": "С чего начинают каноническое проектирование информационной системы?",
+   "kind": "partial",
+   "answer": "С подготовки к проекту.",
+   "reference": "С обследования конкретного объекта и формирования требований к нему. Каноническое проектирование идет от оригинального объекта: обследование, требования, затем проектные стадии.",
+   "model_score": 0.1,
+   "lexical_score": 0.105
+  },
+  {
+   "prompt": "С чего начинают каноническое проектирование информационной системы?",
+   "kind": "wrong",
+   "answer": "С выбора готового типового решения и его настройки.",
+   "reference": "С обследования конкретного объекта и формирования требований к нему. Каноническое проектирование идет от оригинального объекта: обследование, требования, затем проектные стадии.",
+   "model_score": 0.0,
+   "lexical_score": 0.044
+  },
+  {
+   "prompt": "Что такое типовое проектное решение?",
+   "kind": "correct",
+   "answer": "Это проверенное решение, которое берут повторно для похожих задач вместо того, чтобы проектировать заново.",
+   "reference": "Готовое решение, которое повторно используют для похожих задач. Типовое проектирование собирает систему из проверенных решений, а не проектирует каждый фрагмент заново.",
+   "model_score": 1.0,
+   "lexical_score": 0.557
+  },
+  {
+   "prompt": "Что такое типовое проектное решение?",
+   "kind": "partial",
+   "answer": "Это решение из проекта.",
+   "reference": "Готовое решение, которое повторно используют для похожих задач. Типовое проектирование собирает систему из проверенных решений, а не проектирует каждый фрагмент заново.",
+   "model_score": 0.1,
+   "lexical_score": 0.151
+  },
+  {
+   "prompt": "Что такое типовое проектное решение?",
+   "kind": "wrong",
+   "answer": "Это решение, которое проектируют индивидуально под каждого заказчика.",
+   "reference": "Готовое решение, которое повторно используют для похожих задач. Типовое проектирование собирает систему из проверенных решений, а не проектирует каждый фрагмент заново.",
+   "model_score": 0.0,
+   "lexical_score": 0.225
+  },
+  {
+   "prompt": "Что является центром интегрированного CASE-средства?",
+   "kind": "correct",
+   "answer": "Центр – репозиторий, где хранятся все модели и проектные данные.",
+   "reference": "Репозиторий проектных данных. Репозиторий хранит модели так, чтобы изменения требования были видны в связанных диаграммах.",
+   "model_score": 1.0,
+   "lexical_score": 0.275
+  },
+  {
+   "prompt": "Что является центром интегрированного CASE-средства?",
+   "kind": "partial",
+   "answer": "Набор диаграмм проекта.",
+   "reference": "Репозиторий проектных данных. Репозиторий хранит модели так, чтобы изменения требования были видны в связанных диаграммах.",
+   "model_score": 0.0,
+   "lexical_score": 0.16
+  },
+  {
+   "prompt": "Что является центром интегрированного CASE-средства?",
+   "kind": "wrong",
+   "answer": "Компилятор, который переводит диаграммы в машинный код.",
+   "reference": "Репозиторий проектных данных. Репозиторий хранит модели так, чтобы изменения требования были видны в связанных диаграммах.",
+   "model_score": 0.0,
+   "lexical_score": 0.128
+  },
+  {
+   "prompt": "На чем основана технология RAD?",
+   "kind": "correct",
+   "answer": "RAD основана на быстрых коротких циклах разработки с прототипами, которые уточняются вместе с пользователями.",
+   "reference": "На коротких циклах и прототипах при активном участии пользователей. RAD быстро собирает видимый прототип и уточняет его с заказчиком. Так снижают риск «сделали не то».",
+   "model_score": 1.0,
+   "lexical_score": 0.341
+  },
+  {
+   "prompt": "На чем основана технология RAD?",
+   "kind": "partial",
+   "answer": "На быстрой разработке.",
+   "reference": "На коротких циклах и прототипах при активном участии пользователей. RAD быстро собирает видимый прототип и уточняет его с заказчиком. Так снижают риск «сделали не то».",
+   "model_score": 0.2,
+   "lexical_score": 0.087
+  },
+  {
+   "prompt": "На чем основана технология RAD?",
+   "kind": "wrong",
+   "answer": "На строгой последовательности стадий по ГОСТ 34 с утверждением каждого документа.",
+   "reference": "На коротких циклах и прототипах при активном участии пользователей. RAD быстро собирает видимый прототип и уточняет его с заказчиком. Так снижают риск «сделали не то».",
+   "model_score": 0.0,
+   "lexical_score": 0.083
+  },
+  {
+   "prompt": "Что объединяет практики DevOps?",
+   "kind": "correct",
+   "answer": "Разработчики и эксплуатация вместе отвечают за сборку, выпуск и работу системы, а сборка, проверки и развертывание автоматизированы.",
+   "reference": "Общую ответственность разработки и эксплуатации за сборку, выпуск и работу системы. DevOps связывает поставку и сопровождение: сборка, проверки, развертывание и наблюдение за работой.",
+   "model_score": 0.9,
+   "lexical_score": 0.551
+  },
+  {
+   "prompt": "Что объединяет практики DevOps?",
+   "kind": "partial",
+   "answer": "Использование Docker.",
+   "reference": "Общую ответственность разработки и эксплуатации за сборку, выпуск и работу системы. DevOps связывает поставку и сопровождение: сборка, проверки, развертывание и наблюдение за работой.",
+   "model_score": 0.0,
+   "lexical_score": 0.032
+  },
+  {
+   "prompt": "Что объединяет практики DevOps?",
+   "kind": "wrong",
+   "answer": "DevOps – это методика оценки трудоемкости проекта в story points.",
+   "reference": "Общую ответственность разработки и эксплуатации за сборку, выпуск и работу системы. DevOps связывает поставку и сопровождение: сборка, проверки, развертывание и наблюдение за работой.",
+   "model_score": 0.0,
+   "lexical_score": 0.093
+  },
+  {
+   "prompt": "Что относят к процессам соглашения?",
+   "kind": "correct",
+   "answer": "Приобретение и поставку: как заказчик заказывает и принимает систему, а поставщик ее передает.",
+   "reference": "Приобретение и поставку: как заказчик заказывает систему и как поставщик ее передает. Процессы соглашения фиксируют, кто заказчик, что поставляется и как результат принимают.",
+   "model_score": 1.0,
+   "lexical_score": 0.58
+  },
+  {
+   "prompt": "Что относят к процессам соглашения?",
+   "kind": "partial",
+   "answer": "Договор с заказчиком.",
+   "reference": "Приобретение и поставку: как заказчик заказывает систему и как поставщик ее передает. Процессы соглашения фиксируют, кто заказчик, что поставляется и как результат принимают.",
+   "model_score": 0.2,
+   "lexical_score": 0.089
+  },
+  {
+   "prompt": "Что относят к процессам соглашения?",
+   "kind": "wrong",
+   "answer": "Процессы тестирования и верификации программы.",
+   "reference": "Приобретение и поставку: как заказчик заказывает систему и как поставщик ее передает. Процессы соглашения фиксируют, кто заказчик, что поставляется и как результат принимают.",
+   "model_score": 0.0,
+   "lexical_score": 0.113
+  },
+  {
+   "prompt": "Назовите четыре базовых принципа объектно-ориентированного подхода.",
+   "kind": "correct",
+   "answer": "Абстракция, инкапсуляция, наследование и полиморфизм.",
+   "reference": "Абстракция, инкапсуляция, наследование и полиморфизм.",
+   "model_score": 1.0,
+   "lexical_score": 1.0
+  },
+  {
+   "prompt": "Назовите четыре базовых принципа объектно-ориентированного подхода.",
+   "kind": "partial",
+   "answer": "Инкапсуляция и наследование.",
+   "reference": "Абстракция, инкапсуляция, наследование и полиморфизм.",
+   "model_score": 0.5,
+   "lexical_score": 0.535
+  },
+  {
+   "prompt": "Назовите четыре базовых принципа объектно-ориентированного подхода.",
+   "kind": "wrong",
+   "answer": "Модульность, нормализация, транзакционность и масштабируемость.",
+   "reference": "Абстракция, инкапсуляция, наследование и полиморфизм.",
+   "model_score": 0.0,
+   "lexical_score": 0.095
+  }
+ ]
+}

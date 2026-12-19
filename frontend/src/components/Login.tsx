@@ -30,12 +30,22 @@ export default function Login({ onSignIn }: { onSignIn: (s: Session) => void }) 
 
   return (
     <main className="login-page">
-      <section className="login-card" aria-labelledby="login-title">
+      <aside className="login-hero">
+        <div className="login-kicker">09.03.03 · Прикладная информатика</div>
+        <h1 id="login-title" className="login-title">
+          Помощник по курсу
+          <span>«Проектирование информационных систем»</span>
+        </h1>
+        <p className="login-lead">
+          Ответы по материалам курса со ссылками на источники, тесты и задания «Найди ошибку».
+        </p>
+        <div className="login-orb" />
+      </aside>
+      <section className="login-card" aria-label="Личный кабинет">
         <div className="brand-mark" aria-hidden="true">
           ПИС
         </div>
-        <h1 id="login-title">Помощник по курсу «Проектирование информационных систем»</h1>
-        <p className="muted">Ответы по материалам курса со ссылками на источники, тесты и задания «Найди ошибку».</p>
+        <h2 className="login-card-title">Личный кабинет</h2>
         <div className="segmented" role="tablist">
           <button role="tab" aria-selected={mode === 'login'} onClick={() => setMode('login')}>
             Вход

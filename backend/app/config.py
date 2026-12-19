@@ -37,6 +37,11 @@ class Settings(BaseSettings):
     chat_reasoning_effort: str = 'none'     # none отключает рассуждения Qwen, иначе ответ не помещается в лимит токенов
     chat_extra_body: str = ''               # JSON с дополнительными полями запроса, например отключение рассуждений
     llm_stream_usage: bool = False          # запрашивать число токенов в потоковом ответе (stream_options)
+    # порог смысловой близости, при котором ответ в свободной форме считается верным (калибровка: eval.grading_eval)
+    answer_threshold: float = 0.7
+    # порог резервной лексической оценки: ее шкала ниже, чем у оценки модели
+    answer_lexical_threshold: float = 0.22
+    grading_model: str = ''                 # пусто – основная модель; иначе URI модели-проверяющего
 
     # --- второй уровень фильтра запросов: классификация запроса языковой моделью
     guard_llm: bool = True

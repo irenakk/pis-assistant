@@ -11,6 +11,7 @@ backend/eval/corpus/*
 backend/eval/results/*
 !backend/eval/results/guard_eval_v1.json
 !backend/eval/results/guard_eval_v2.json
+!backend/eval/results/grading_eval.json
 backups/
 .DS_Store
 ._*
@@ -19,4 +20,5 @@ backups/
 /*.doc
 /*.docx
 /*.pdf
+/*.pptx
 /Практика/

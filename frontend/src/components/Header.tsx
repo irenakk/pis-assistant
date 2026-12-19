@@ -18,7 +18,12 @@ export default function Header<T extends string>({ title, login, tabs, active, o
   const [menu, setMenu] = useState(false);
   return (
     <header className="topbar">
-      <div className="brand">{title}</div>
+      <div className="brand">
+        <span className="brand-logo" aria-hidden="true">
+          П
+        </span>
+        <span className="brand-text">{title}</span>
+      </div>
       <nav className="tabs" aria-label="Разделы">
         {tabs.map((t) => (
           <button key={t.id} className="tab" aria-current={t.id === active ? 'page' : undefined} onClick={() => onTab(t.id)}>

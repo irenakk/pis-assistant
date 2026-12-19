@@ -6,7 +6,7 @@ from sqlalchemy import Date, case, cast, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
-from ..models import AnswerSource, Attempt, Author, Chunk, Dialog, Message, MessageKind, Option, Task, TaskKind, Topic
+from ..models import AnswerSource, Attempt, Author, Chunk, Dialog, Message, MessageKind, Task, TaskKind, Topic
 
 TZ = ZoneInfo('Europe/Moscow')
 
@@ -47,8 +47,8 @@ async def teacher_stats(session: AsyncSession, course_id: int, weeks: int = 8) -
         .where(Topic.course_id == course_id).group_by(Topic.id))).all()
     asked_by = {topic_id: n for topic_id, n in asked}
     practiced = (await session.execute(
-        select(Task.topic_id, Task.kind, func.count(), func.count().filter(Option.is_correct))
-        .select_from(Attempt).join(Option, Option.id == Attempt.option_id).join(Task, Task.id == Option.task_id)
+        select(Task.topic_id, Task.kind, func.count(), func.count().filter(Attempt.is_correct.is_(True)))
+        .select_from(Attempt).join(Task, Task.id == Attempt.task_id)
         .join(Topic, Topic.id == Task.topic_id).where(Topic.course_id == course_id)
         .group_by(Task.topic_id, Task.kind))).all()
     practice: dict[tuple[int, str], tuple[int, int]] = {}
