@@ -104,19 +104,15 @@ async def practice_stats(session: AsyncSession, course_id: int) -> dict:
     """Самопроверка: итоги по способам ответа, самые трудные вопросы тестов с частым неверным выбором
     и ответы своими словами, которые модель не засчитала (для контроля автоматической проверки)."""
     in_course = (Topic.id == Task.topic_id) & (Topic.course_id == course_id)
+    # способ ответа определяется по попытке: вопросы зачета и экзамена до миграции 0006 решались выбором варианта
+    kind = case((Task.kind == TaskKind.find_error, 'find_error'), (Attempt.answer_text.is_not(None), 'text'),
+                (Task.answer_type == AnswerType.multi, 'multi'), else_='single')
     rows = (await session.execute(
-        select(Task.kind, Task.answer_type, func.count(), func.count().filter(Attempt.is_correct.is_(True)),
-               func.avg(Attempt.score))
-        .select_from(Attempt).join(Task, Task.id == Attempt.task_id).join(Topic, in_course)
-        .group_by(Task.kind, Task.answer_type))).all()
-    by_kind: dict[str, list] = {k: [0, 0, None] for k in ('single', 'multi', 'text', 'find_error')}
-    for kind, answer_type, total, correct, avg_score in rows:
-        key = 'find_error' if kind == TaskKind.find_error else AnswerType(answer_type).value
-        acc = by_kind[key]
-        acc[0] += total
-        acc[1] += correct
-        if avg_score is not None:
-            acc[2] = round(float(avg_score), 3)
+        select(kind, func.count(), func.count().filter(Attempt.is_correct.is_(True)), func.avg(Attempt.score))
+        .select_from(Attempt).join(Task, Task.id == Attempt.task_id).join(Topic, in_course).group_by(kind))).all()
+    by_kind = {k: (0, 0, None) for k in ('single', 'multi', 'text', 'find_error')}
+    for key, total, correct, avg_score in rows:
+        by_kind[key] = (total, correct, round(float(avg_score), 3) if avg_score is not None else None)
     by_type = [{'kind': k, 'attempts': n, 'correct': ok, 'avg_score': avg} for k, (n, ok, avg) in by_kind.items()]
 
     per_task = (await session.execute(
