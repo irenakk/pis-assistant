@@ -2,6 +2,7 @@ import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react'
 import { api, upload } from '../api';
 import type { AnswerType, BankTask, Course, DocumentRow, Session, TaskDraft, TaskSection, TeacherStats } from '../types';
 import Header, { useHashTab } from './Header';
+import PracticeStats from './PracticeStats';
 import WeeklyChart from './WeeklyChart';
 
 const TABS = ['stats', 'materials', 'tasks'] as const;
@@ -51,8 +52,8 @@ function StatsPage() {
 
   const maxTopic = Math.max(1, ...(stats?.topics.map((t) => t.questions) ?? [1]));
   return (
-    <section className="teacher-home" aria-label="Статистика обращений">
-      <h1 className="page-title">Статистика обращений</h1>
+    <section className="teacher-home" aria-label="Статистика обращений и самопроверки">
+      <h1 className="page-title">Статистика обращений и самопроверки</h1>
       <div className="kpis">
         <div className="kpi">
           <div className="kpi-value">{stats?.students ?? '—'}</div>
@@ -138,6 +139,7 @@ function StatsPage() {
           </button>
         )}
       </div>
+      {stats?.practice && <PracticeStats practice={stats.practice} />}
     </section>
   );
 }

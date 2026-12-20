@@ -16,7 +16,10 @@
 		file_server
 	}
 
+	# CSP: скрипты, стили и запросы – только с собственного адреса, поэтому внедренный в страницу код
+	# не загрузит сторонний сценарий и не отправит токен на чужой сервер; data: – шрифты и значки из файла стилей
 	header {
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 		X-Content-Type-Options nosniff
 		Referrer-Policy strict-origin-when-cross-origin
 		X-Frame-Options DENY

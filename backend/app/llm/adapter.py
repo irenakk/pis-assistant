@@ -222,7 +222,7 @@ class FakeAdapter:
                 answer = f'{{"category": "{category}"}}'
             elif 'эталонному ответу преподавателя' in messages[0]['content']:
                 # имитация проверки ответа в свободной форме: доля основ эталона, найденных в ответе
-                m = re.search(r'Эталонный ответ:\s*(.*?)\n\nОтвет студента:\s*(.*)$', user, re.S)
+                m = re.search(r'<reference>(.*?)</reference>\s*<answer>(.*?)</answer>', user, re.S)
                 reference, given = (m.group(1), m.group(2)) if m else ('', user)
                 ref = {w[:6] for w in _WORD.findall(reference.lower()) if len(w) > 2}
                 got = {w[:6] for w in _WORD.findall(given.lower()) if len(w) > 2}

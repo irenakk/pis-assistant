@@ -6,7 +6,22 @@ from sqlalchemy import Date, case, cast, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
-from ..models import AnswerSource, Attempt, Author, Chunk, Dialog, Message, MessageKind, Task, TaskKind, Topic
+from ..models import (
+    AnswerSource,
+    AnswerType,
+    Attempt,
+    AttemptOption,
+    Author,
+    Chunk,
+    Dialog,
+    Message,
+    MessageKind,
+    Option,
+    Task,
+    TaskKind,
+    Topic,
+)
+from ..rag.privacy import mask
 
 TZ = ZoneInfo('Europe/Moscow')
 
@@ -81,6 +96,60 @@ async def teacher_stats(session: AsyncSession, course_id: int, weeks: int = 8) -
                        for t in topics if t['questions']][:5],
         'topics': topics,
         'unanswered': [{'date': d.astimezone(TZ).date().isoformat(), 'question': text} for d, text in unanswered],
+        'practice': await practice_stats(session, course_id),
+    }
+
+
+async def practice_stats(session: AsyncSession, course_id: int) -> dict:
+    """Самопроверка: итоги по способам ответа, самые трудные вопросы тестов с частым неверным выбором
+    и ответы своими словами, которые модель не засчитала (для контроля автоматической проверки)."""
+    in_course = (Topic.id == Task.topic_id) & (Topic.course_id == course_id)
+    rows = (await session.execute(
+        select(Task.kind, Task.answer_type, func.count(), func.count().filter(Attempt.is_correct.is_(True)),
+               func.avg(Attempt.score))
+        .select_from(Attempt).join(Task, Task.id == Attempt.task_id).join(Topic, in_course)
+        .group_by(Task.kind, Task.answer_type))).all()
+    by_kind: dict[str, list] = {k: [0, 0, None] for k in ('single', 'multi', 'text', 'find_error')}
+    for kind, answer_type, total, correct, avg_score in rows:
+        key = 'find_error' if kind == TaskKind.find_error else AnswerType(answer_type).value
+        acc = by_kind[key]
+        acc[0] += total
+        acc[1] += correct
+        if avg_score is not None:
+            acc[2] = round(float(avg_score), 3)
+    by_type = [{'kind': k, 'attempts': n, 'correct': ok, 'avg_score': avg} for k, (n, ok, avg) in by_kind.items()]
+
+    per_task = (await session.execute(
+        select(Task.id, Task.prompt, Task.answer_type, func.count(), func.count().filter(Attempt.is_correct.is_(True)),
+               func.avg(Attempt.score))
+        .select_from(Attempt).join(Task, Task.id == Attempt.task_id).join(Topic, in_course)
+        .where(Task.kind == TaskKind.quiz).group_by(Task.id))).all()
+    hard = sorted((r for r in per_task if r[4] < r[3]), key=lambda r: (r[4] / r[3], -r[3], r[0]))[:5]
+    picks: dict[int, tuple[str, int]] = {}
+    if hard:
+        wrong = (await session.execute(
+            select(Option.task_id, Option.text_or_area, func.count()).select_from(AttemptOption)
+            .join(Option, Option.id == AttemptOption.option_id)
+            .where(Option.is_correct.is_(False), Option.task_id.in_([r[0] for r in hard]))
+            .group_by(Option.task_id, Option.id, Option.text_or_area)
+            .order_by(func.count().desc(), Option.id))).all()
+        for task_id, text, n in wrong:
+            picks.setdefault(task_id, (text, n))
+    hardest = [{'prompt': prompt, 'answer_type': AnswerType(answer_type).value, 'attempts': total, 'correct': correct,
+                'common_wrong': picks.get(task_id, (None, 0))[0], 'common_wrong_count': picks.get(task_id, (None, 0))[1],
+                'avg_score': round(float(avg_score), 3) if avg_score is not None else None}
+               for task_id, prompt, answer_type, total, correct, avg_score in hard]
+
+    rejected = (await session.execute(
+        select(Attempt.created_at, Task.prompt, Attempt.answer_text, Attempt.score)
+        .join(Task, Task.id == Attempt.task_id).join(Topic, in_course)
+        .where(Task.answer_type == AnswerType.text, Attempt.is_correct.is_(False), Attempt.answer_text.is_not(None))
+        .order_by(Attempt.id.desc()).limit(20))).all()
+    return {
+        'by_type': by_type,
+        'hardest': hardest,
+        'rejected_text': [{'date': d.astimezone(TZ).date().isoformat(), 'question': prompt, 'answer': mask(text),
+                           'score': score} for d, prompt, text, score in rejected],
     }
 
 

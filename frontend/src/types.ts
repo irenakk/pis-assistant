@@ -153,6 +153,22 @@ export interface TeacherStats {
   top_topics: { number: number; title: string; count: number }[];
   topics: TopicStat[];
   unanswered: { date: string; question: string }[];
+  practice: PracticeStats;
+}
+
+/** Самопроверка в статистике преподавателя: итоги по способам ответа, трудные вопросы, не засчитанные ответы. */
+export interface PracticeStats {
+  by_type: { kind: AnswerType | 'find_error'; attempts: number; correct: number; avg_score: number | null }[];
+  hardest: {
+    prompt: string;
+    answer_type: AnswerType;
+    attempts: number;
+    correct: number;
+    common_wrong: string | null;
+    common_wrong_count: number;
+    avg_score: number | null;
+  }[];
+  rejected_text: { date: string; question: string; answer: string; score: number | null }[];
 }
 
 export interface TaskDraft {

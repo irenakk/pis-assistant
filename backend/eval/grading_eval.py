@@ -16,8 +16,7 @@ from pathlib import Path
 
 from app.config import get_settings
 from app.llm.adapter import get_adapter
-from app.rag.privacy import mask
-from app.services.grading import SYSTEM, _parse_score, lexical_score
+from app.services.grading import SYSTEM, _parse_score, build_user_message, lexical_score
 
 HERE = Path(__file__).parent
 BANK = HERE.parent / 'app' / 'seed_data' / 'quizzes.json'
@@ -34,8 +33,7 @@ def load_cases() -> list[dict]:
 
 async def model_score(case: dict) -> float | None:
     settings = get_settings()
-    user = (f"Вопрос: {mask(case['prompt'])}\n\nЭталонный ответ: {mask(case['reference'])}\n\n"
-            f"Ответ студента: {mask(case['answer'])}")
+    user = build_user_message(case['prompt'], case['reference'], case['answer'])
     data = await get_adapter().complete_json(
         [{'role': 'system', 'content': SYSTEM}, {'role': 'user', 'content': user}],
         model=settings.model_uri(settings.grading_model or settings.chat_model), max_tokens=300)
