@@ -417,7 +417,7 @@ function TaskBank({ course }: { course: Course | null }) {
     });
 
   return (
-    <section className="page" aria-label="Банк заданий">
+    <section className="page bank-page" aria-label="Банк заданий">
       <div className="section-head">
         <h1 className="page-title">Банк заданий</h1>
         <button className="btn primary" onClick={openNew}>

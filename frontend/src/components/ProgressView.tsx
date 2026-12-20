@@ -29,7 +29,7 @@ export default function ProgressView({ progress, onTopic }: { progress: Progress
           <thead>
             <tr>
               <th>Тема</th>
-              <th>Выполнено заданий</th>
+              <th className="count">Выполнено заданий</th>
               <th className="w40">Прогресс</th>
             </tr>
           </thead>
@@ -41,7 +41,7 @@ export default function ProgressView({ progress, onTopic }: { progress: Progress
                     {t.number}. {t.title}
                   </button>
                 </td>
-                <td>
+                <td className="count">
                   {t.solved} из {t.tasks}
                 </td>
                 <td>
