@@ -206,8 +206,8 @@ class Attempt(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey('users.id', ondelete='CASCADE'), index=True)
     task_id: Mapped[int] = mapped_column(ForeignKey('tasks.id', ondelete='CASCADE'), index=True)
-    # выбранный вариант (один ответ, «найди ошибку»); для нескольких и текстовых ответов – NULL
-    option_id: Mapped[int | None] = mapped_column(ForeignKey('options.id', ondelete='CASCADE'))
+    # выбранные варианты (один ответ, несколько ответов, «найди ошибку»); у ответа в свободной форме их нет
+    options: Mapped[list['Option']] = relationship(secondary='attempt_options')
     # ответ студента в свободной форме и оценка близости к эталону (0…1), которую дала модель
     answer_text: Mapped[str | None] = mapped_column(Text)
     score: Mapped[float | None] = mapped_column(Float)
@@ -215,6 +215,13 @@ class Attempt(Base):
     is_correct: Mapped[bool | None] = mapped_column(Boolean)
     feedback: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class AttemptOption(Base):
+    """Выбранный вариант ответа в попытке: при выборе нескольких вариантов – по строке на каждый."""
+    __tablename__ = 'attempt_options'
+    attempt_id: Mapped[int] = mapped_column(ForeignKey('attempts.id', ondelete='CASCADE'), primary_key=True)
+    option_id: Mapped[int] = mapped_column(ForeignKey('options.id', ondelete='CASCADE'), primary_key=True, index=True)
 
 
 class Achievement(Base):

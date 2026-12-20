@@ -214,7 +214,7 @@ async def update_task(task_id: int, data: TaskIn, _: User = Depends(teacher),
             option.text_or_area, option.is_correct, option.explanation = (
                 item.text_or_area, item.is_correct, item.explanation)
             options.append(option)
-    task.options = options  # варианты, которых нет в запросе, удаляются вместе с попытками
+    task.options = options  # варианты, которых нет в запросе, удаляются вместе с отметками о выборе в попытках
     await session.commit()
     return {'id': task.id}
 

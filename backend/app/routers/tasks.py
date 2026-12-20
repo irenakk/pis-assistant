@@ -81,7 +81,7 @@ async def attempt(task_id: int, data: AttemptIn, user: User = Depends(current_us
         raise HTTPException(404, 'Вариант не найден')
     if task.answer_type != AnswerType.single:
         raise HTTPException(400, 'Для этого вопроса используйте другой способ ответа')
-    session.add(Attempt(user_id=user.id, task_id=task_id, option_id=option.id, is_correct=option.is_correct))
+    session.add(Attempt(user_id=user.id, task_id=task_id, options=[option], is_correct=option.is_correct))
     await session.commit()
     correct = (await session.execute(select(Option).where(Option.task_id == task_id, Option.is_correct.is_(True))
                                      )).scalars().first()
@@ -106,7 +106,8 @@ async def attempt_multi(task_id: int, data: MultiAttemptIn, user: User = Depends
     selected = set(data.option_ids)
     correct_ids = {o.id for o in rows if o.is_correct}
     correct = selected == correct_ids
-    session.add(Attempt(user_id=user.id, task_id=task_id, is_correct=correct))
+    session.add(Attempt(user_id=user.id, task_id=task_id, options=[by_id[i] for i in sorted(selected)],
+                        is_correct=correct))
     await session.commit()
     right = [o for o in rows if o.is_correct]
     explanation = 'Верные варианты: ' + '; '.join(

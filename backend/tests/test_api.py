@@ -346,6 +346,19 @@ async def test_multi_select_and_text_answer_graded_by_model(client, teacher_head
                                  json={'option_ids': right_ids[:1]})).json()
     assert partial['correct'] is False and partial['explanation']
 
+    from sqlalchemy import select
+
+    from app import db
+    from app.models import Attempt, AttemptOption
+    async with db.sessionmaker()() as session:  # выбор студента сохраняется: по строке на каждый вариант
+        rows = (await session.execute(
+            select(Attempt.id, Attempt.is_correct, AttemptOption.option_id).join(AttemptOption)
+            .where(Attempt.task_id == multi_task['id']).order_by(Attempt.id))).all()
+    chosen: dict[int, set[int]] = {}
+    for attempt_id, _, option_id in rows:
+        chosen.setdefault(attempt_id, set()).add(option_id)
+    assert list(chosen.values()) == [set(right_ids), set(right_ids[:1])]
+
     text_task = next(t for t in bank if t['answer_type'] == 'text')
     exact = (await client.post(f"/api/tasks/{text_task['id']}/attempt-text", headers=h,
                                json={'answer_text': text_task['reference_answer']})).json()
