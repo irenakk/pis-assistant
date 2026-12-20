@@ -12,9 +12,21 @@ interface Props<T extends string> {
   active: T;
   onTab: (t: T) => void;
   onSignOut: () => void;
+  /** На узком экране открывает список диалогов. Кнопка стоит в ряду разделов. */
+  onOpenMenu?: () => void;
+  menuOpen?: boolean;
 }
 
-export default function Header<T extends string>({ title, login, tabs, active, onTab, onSignOut }: Props<T>) {
+export default function Header<T extends string>({
+  title,
+  login,
+  tabs,
+  active,
+  onTab,
+  onSignOut,
+  onOpenMenu,
+  menuOpen,
+}: Props<T>) {
   const [menu, setMenu] = useState(false);
   return (
     <header className="topbar">
@@ -25,6 +37,22 @@ export default function Header<T extends string>({ title, login, tabs, active, o
         <span className="brand-text">{title}</span>
       </div>
       <nav className="tabs" aria-label="Разделы">
+        {onOpenMenu && (
+          <button
+            type="button"
+            className="tab tab-burger"
+            aria-label="Меню"
+            aria-expanded={menuOpen}
+            aria-controls="study-menu"
+            onClick={onOpenMenu}
+          >
+            <span className="burger" aria-hidden="true">
+              <span />
+              <span />
+              <span />
+            </span>
+          </button>
+        )}
         {tabs.map((t) => (
           <button key={t.id} className="tab" aria-current={t.id === active ? 'page' : undefined} onClick={() => onTab(t.id)}>
             {t.label}

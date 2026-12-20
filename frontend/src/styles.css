@@ -842,7 +842,7 @@ select {
     min-height: 0;
   }
 }
-.nav-toggle,
+.tab-burger,
 .nav-scrim,
 .mobile-drawer {
   display: none;
@@ -1963,9 +1963,11 @@ select {
     order: 3;
     flex: 0 0 100%;
     min-width: 0;
+    gap: 2px;
   }
   .tab {
-    padding: 7px 11px;
+    padding: 7px 5px;
+    font-size: 13px;
   }
   .layout {
     padding: 0 10px;
@@ -2033,8 +2035,24 @@ select {
     min-height: 0;
   }
   .chat-toolbar {
-    justify-content: flex-start;
-    margin-bottom: 8px;
+    display: none;
+  }
+  .tab-burger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 34px;
+    height: 34px;
+    margin-right: 10px;
+    padding: 0;
+    border-color: var(--ink);
+    background: var(--surface);
+    color: var(--ink);
+  }
+  .tab-burger[aria-expanded='true'] {
+    background: var(--ink);
+    color: var(--lime);
   }
   .welcome,
   .welcome h2,
@@ -2044,18 +2062,6 @@ select {
   }
   .welcome .examples {
     justify-content: flex-start;
-  }
-  .nav-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    height: 40px;
-    padding: 0 14px;
-    border: 1.5px solid var(--ink);
-    border-radius: 999px;
-    background: var(--surface);
-    font-weight: 650;
-    cursor: pointer;
   }
   .nav-scrim {
     display: block;

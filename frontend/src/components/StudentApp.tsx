@@ -19,6 +19,7 @@ interface Props {
 
 export default function StudentApp({ session, onSignOut, notify }: Props) {
   const [tab, setTab] = useHashTab<Tab>(TABS, 'chat');
+  const [studyMenu, setStudyMenu] = useState(false);
   const [course, setCourse] = useState<Course | null>(null);
   const [progress, setProgress] = useState<Progress | null>(null);
   const [quizTopic, setQuizTopic] = useState<number | null>(null);
@@ -57,8 +58,13 @@ export default function StudentApp({ session, onSignOut, notify }: Props) {
           { id: 'progress', label: 'Прогресс' },
         ]}
         active={tab}
-        onTab={setTab}
+        onTab={(next) => {
+          if (next !== 'chat') setStudyMenu(false);
+          setTab(next);
+        }}
         onSignOut={onSignOut}
+        onOpenMenu={tab === 'chat' ? () => setStudyMenu(true) : undefined}
+        menuOpen={studyMenu}
       />
       <div className={tab === 'chat' ? 'layout with-sidebar' : 'layout'}>
         {tab === 'chat' && <Sidebar progress={progress} onTopic={checkTopic} />}
@@ -66,7 +72,13 @@ export default function StudentApp({ session, onSignOut, notify }: Props) {
           {!course ? (
             <p className="muted pad">Загрузка…</p>
           ) : tab === 'chat' ? (
-            <Chat course={course} onAchievements={onAchievements} onCheckTopic={checkTopic} />
+            <Chat
+              course={course}
+              onAchievements={onAchievements}
+              onCheckTopic={checkTopic}
+              menuOpen={studyMenu}
+              onMenuOpenChange={setStudyMenu}
+            />
           ) : tab === 'quiz' ? (
             <Quiz course={course} topicId={quizTopic ?? course.topics[0]?.id} onTopic={setQuizTopic} onAchievements={onAchievements} />
           ) : tab === 'find-error' ? (

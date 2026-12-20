@@ -14,33 +14,34 @@ interface Props {
   course: Course;
   onAchievements: (items: NewAchievement[]) => void;
   onCheckTopic: (topicId: number) => void;
+  menuOpen: boolean;
+  onMenuOpenChange: (open: boolean) => void;
 }
 
-export default function Chat({ course, onAchievements, onCheckTopic }: Props) {
+export default function Chat({ course, onAchievements, onCheckTopic, menuOpen, onMenuOpenChange }: Props) {
   const [dialogs, setDialogs] = useState<DialogSummary[]>([]);
   const [dialogId, setDialogId] = useState<number | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [question, setQuestion] = useState('');
   const [busy, setBusy] = useState(false);
-  const [menu, setMenu] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
 
   async function openDialog(id: number) {
-    setMenu(false);
+    onMenuOpenChange(false);
     setDialogId(id);
     setMessages(await api<ChatMessage[]>(`/api/chat/dialogs/${id}/messages`));
   }
 
   function startNew() {
-    setMenu(false);
+    onMenuOpenChange(false);
     setDialogId(null);
     setMessages([]);
   }
 
   useEffect(() => {
-    if (!menu) return;
+    if (!menuOpen) return;
     const onKey = (e: globalThis.KeyboardEvent) => {
-      if (e.key === 'Escape') setMenu(false);
+      if (e.key === 'Escape') onMenuOpenChange(false);
     };
     document.addEventListener('keydown', onKey);
     const prev = document.body.style.overflow;
@@ -49,7 +50,7 @@ export default function Chat({ course, onAchievements, onCheckTopic }: Props) {
       document.removeEventListener('keydown', onKey);
       document.body.style.overflow = prev;
     };
-  }, [menu]);
+  }, [menuOpen, onMenuOpenChange]);
 
   // при открытии раздела восстанавливается последний диалог и список прошлых
   useEffect(() => {
@@ -155,29 +156,15 @@ export default function Chat({ course, onAchievements, onCheckTopic }: Props) {
   return (
     <section className="chat" aria-label="Диалог с помощником">
       <div className="chat-toolbar">
-        <button
-          type="button"
-          className="nav-toggle"
-          aria-expanded={menu}
-          aria-controls="study-menu"
-          onClick={() => setMenu(true)}
-        >
-          <span className="burger" aria-hidden="true">
-            <span />
-            <span />
-            <span />
-          </span>
-          Меню
-        </button>
         <h1 className="page-title">Диалог с помощником</h1>
       </div>
-      {menu && (
-        <button type="button" className="nav-scrim" aria-label="Закрыть меню" onClick={() => setMenu(false)} />
+      {menuOpen && (
+        <button type="button" className="nav-scrim" aria-label="Закрыть меню" onClick={() => onMenuOpenChange(false)} />
       )}
-      <div id="study-menu" className="mobile-drawer" hidden={!menu}>
+      <div id="study-menu" className="mobile-drawer" hidden={!menuOpen}>
         <div className="drawer-head">
           <strong>Меню</strong>
-          <button type="button" className="btn small" onClick={() => setMenu(false)}>
+          <button type="button" className="btn small" onClick={() => onMenuOpenChange(false)}>
             Закрыть
           </button>
         </div>
